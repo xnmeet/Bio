@@ -121,7 +121,7 @@ final class StatusBarController: NSObject {
         button.target = self
         button.action = #selector(handleStatusItemClick(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        button.toolTip = "Bio — 左键展开 · 右键菜单"
+        button.toolTip = "Bio — Click to open, right-click for options"
     }
 
     func refreshStatusBarImage(frame: TelemetryFrame) {
@@ -333,7 +333,7 @@ final class StatusBarController: NSObject {
             item.state = settings.appearanceMode == mode ? .on : .off
             appearanceSubmenu.addItem(item)
         }
-        let appearanceMenuItem = NSMenuItem(title: "外观模式", action: nil, keyEquivalent: "")
+        let appearanceMenuItem = NSMenuItem(title: "Appearance", action: nil, keyEquivalent: "")
         appearanceMenuItem.submenu = appearanceSubmenu
         menu.addItem(appearanceMenuItem)
 
@@ -345,7 +345,7 @@ final class StatusBarController: NSObject {
             item.state = settings.statusBarStyle == style ? .on : .off
             styleSubmenu.addItem(item)
         }
-        let styleMenuItem = NSMenuItem(title: "状态栏样式", action: nil, keyEquivalent: "")
+        let styleMenuItem = NSMenuItem(title: "Menu Bar Style", action: nil, keyEquivalent: "")
         styleMenuItem.submenu = styleSubmenu
         menu.addItem(styleMenuItem)
 
@@ -357,14 +357,14 @@ final class StatusBarController: NSObject {
             item.state = settings.theme == theme ? .on : .off
             themeSubmenu.addItem(item)
         }
-        let themeMenuItem = NSMenuItem(title: "配色方案", action: nil, keyEquivalent: "")
+        let themeMenuItem = NSMenuItem(title: "Accent Color", action: nil, keyEquivalent: "")
         themeMenuItem.submenu = themeSubmenu
         menu.addItem(themeMenuItem)
 
         menu.addItem(.separator())
 
         let pinItem = NSMenuItem(
-            title: isPinned ? "取消桌面置顶" : "置顶悬浮面板",
+            title: isPinned ? "Unpin from Desktop" : "Pin to Desktop",
             action: #selector(menuTogglePin),
             keyEquivalent: ""
         )
@@ -372,7 +372,7 @@ final class StatusBarController: NSObject {
         menu.addItem(pinItem)
 
         let activityItem = NSMenuItem(
-            title: "打开活动监视器",
+            title: "Open Activity Monitor",
             action: #selector(menuOpenActivityMonitor),
             keyEquivalent: ""
         )
@@ -381,7 +381,7 @@ final class StatusBarController: NSObject {
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "退出 Bio", action: #selector(menuQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit Bio", action: #selector(menuQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 

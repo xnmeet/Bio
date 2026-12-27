@@ -90,7 +90,7 @@ final class InstallLocationGuard {
     private func performMoveToApplications() {
         guard !isMoving else { return }
         isMoving = true
-        canvasView?.setBusyState(statusText: "正在复制到 /Applications/Bio.app …")
+        canvasView?.setBusyState(statusText: "Copying Bio to Applications…")
 
         let sourceURL = Bundle.main.bundleURL
         Task.detached(priority: .userInitiated) {
@@ -99,14 +99,14 @@ final class InstallLocationGuard {
                 guard let self else { return }
                 switch result {
                 case .success(let destURL):
-                    self.canvasView?.setBusyState(statusText: "移入完成，正在从「应用程序」重启…")
+                    self.canvasView?.setBusyState(statusText: "Reopening Bio from Applications…")
                     let config = NSWorkspace.OpenConfiguration()
                     config.createsNewApplicationInstance = true
                     NSWorkspace.shared.openApplication(at: destURL, configuration: config) { _, error in
                         Task { @MainActor in
-                            if let error {
+                            if error != nil {
                                 self.isMoving = false
-                                self.canvasView?.setErrorState("已复制到 \(destURL.path)，请手动打开：\(error.localizedDescription)")
+                                self.canvasView?.setErrorState("Bio was copied. Open it from Applications.")
                             } else {
                                 NSApp.terminate(nil)
                             }
@@ -114,7 +114,7 @@ final class InstallLocationGuard {
                     }
                 case .failure(let error):
                     self.isMoving = false
-                    self.canvasView?.setErrorState("移入失败：\(error.localizedDescription)（可手动拖入 Applications）")
+                    self.canvasView?.setErrorState("Drag Bio to Applications manually (error \((error as NSError).code).")
                 }
             }
         }
@@ -386,7 +386,7 @@ final class MoveGuardCanvasView: CPURenderedView {
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
 
     private func setupControls() {
-        laterButton.title = "暂不移动"
+        laterButton.title = "Not Now"
         laterButton.fontSize = 11.2
         laterButton.isCapsule = false
         laterButton.cornerRadius = 11.0
@@ -400,7 +400,7 @@ final class MoveGuardCanvasView: CPURenderedView {
         }
         addSubview(laterButton)
 
-        moveButton.title = "一键移入并重启  →"
+        moveButton.title = "Move and Relaunch  →"
         moveButton.fontSize = 11.5
         moveButton.isCapsule = false
         moveButton.cornerRadius = 11.0
@@ -420,7 +420,7 @@ final class MoveGuardCanvasView: CPURenderedView {
         isBusy = true
         isErrorStatus = false
         statusMessage = statusText
-        moveButton.title = "正在移入…"
+        moveButton.title = "Moving…"
         moveButton.customFill = colors.signal.withAlphaComponent(0.60)
         invalidateCanvas()
     }
@@ -429,7 +429,7 @@ final class MoveGuardCanvasView: CPURenderedView {
         isBusy = false
         isErrorStatus = true
         statusMessage = message
-        moveButton.title = "重试移入  →"
+        moveButton.title = "Try Again  →"
         moveButton.customFill = colors.signal
         invalidateCanvas()
     }
@@ -457,21 +457,21 @@ final class MoveGuardCanvasView: CPURenderedView {
             color: c.signal
         )
         HUDChartDrawer.drawText(
-            "移入「应用程序」文件夹？",
+            "Move Bio to Applications?",
             at: CGPoint(x: 90, y: 36.5),
             font: HUDFontCache.rounded(size: 15.0, weight: .bold),
             color: c.primaryInk,
             maxWidth: 274
         )
         HUDChartDrawer.drawText(
-            "检测到你正从安装包磁盘直接运行 Bio。移入 /Applications",
+            "Move Bio so you can safely eject the disk image.",
             at: CGPoint(x: 90, y: 61.0),
             font: HUDFontCache.rounded(size: 10.2, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 274
         )
         HUDChartDrawer.drawText(
-            "后即可安全推出 DMG，并正常启用系统开机自动启动。",
+            "You can then turn on Launch at Login in Settings.",
             at: CGPoint(x: 90, y: 76.5),
             font: HUDFontCache.rounded(size: 10.2, weight: .regular),
             color: c.secondaryInk,

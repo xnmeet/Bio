@@ -13,7 +13,7 @@ final class NothingCPUHeroCardView: FirstClickControlView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setAccessibilityIdentifier("cpuHeroCard")
-        toolTip = "点击查看 60s 波形回溯"
+        toolTip = "Show the last 60 seconds of CPU activity"
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
@@ -103,7 +103,7 @@ final class NothingMemoryRingCardView: FirstClickControlView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setAccessibilityIdentifier("memoryBentoCard")
-        toolTip = "点击查看 60s 波形与内存构成"
+        toolTip = "Show CPU history and memory usage"
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
@@ -147,7 +147,7 @@ final class NothingMemoryRingCardView: FirstClickControlView {
         HUDChartDrawer.drawText(usedVal, at: CGPoint(x: rightX, y: 26.5), font: bigFont, color: c.primaryInk)
         HUDChartDrawer.drawText(totVal, at: CGPoint(x: rightX + usedW + 1.0, y: 30.2), font: smallFont, color: c.tertiaryInk)
 
-        let freeG = String(format: "余 %.1fG", Double(memory.freeBytes) / 1_073_741_824.0)
+        let freeG = String(format: "%.1fG free", Double(memory.freeBytes) / 1_073_741_824.0)
         HUDChartDrawer.drawText(freeG, at: CGPoint(x: rightX, y: 47.0), font: HUDFontCache.rounded(size: 9.2, weight: .medium, tabular: true), color: c.secondaryInk)
     }
 }
@@ -161,7 +161,7 @@ final class NothingCoresEqualizerCardView: FirstClickControlView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setAccessibilityIdentifier("coresBentoCard")
-        toolTip = "点击查看高负载进程"
+        toolTip = "Show top processes"
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
@@ -303,7 +303,7 @@ final class NothingDetailDeckView: CPURenderedView {
         }
 
         ipCopyButton.setAccessibilityIdentifier("copyIPButton")
-        ipCopyButton.toolTip = "点击复制本机 IP"
+        ipCopyButton.toolTip = "Copy IP address"
         ipCopyButton.onClick = { [weak self] in
             guard let self else { return }
             NSPasteboard.general.clearContents()
@@ -435,19 +435,19 @@ final class NothingDetailDeckView: CPURenderedView {
         let proc = items[idx]
 
         let menu = NSMenu()
-        let copyItem = NSMenuItem(title: "复制 PID (\(proc.pid))", action: #selector(handleCopyPID(_:)), keyEquivalent: "")
+        let copyItem = NSMenuItem(title: "Copy PID (\(proc.pid))", action: #selector(handleCopyPID(_:)), keyEquivalent: "")
         copyItem.target = self
         copyItem.representedObject = proc.pid
         menu.addItem(copyItem)
 
         if !proc.executablePath.isEmpty {
-            let revealItem = NSMenuItem(title: "在访达中显示", action: #selector(handleRevealProcess(_:)), keyEquivalent: "")
+            let revealItem = NSMenuItem(title: "Show in Finder", action: #selector(handleRevealProcess(_:)), keyEquivalent: "")
             revealItem.target = self
             revealItem.representedObject = proc.executablePath
             menu.addItem(revealItem)
         }
 
-        let actItem = NSMenuItem(title: "打开活动监视器", action: #selector(handleOpenActivityMonitor), keyEquivalent: "")
+        let actItem = NSMenuItem(title: "Open Activity Monitor", action: #selector(handleOpenActivityMonitor), keyEquivalent: "")
         actItem.target = self
         menu.addItem(actItem)
         return menu
@@ -497,7 +497,7 @@ final class NothingDetailDeckView: CPURenderedView {
         }
     }
 
-    // MARK: Tab 1 — IO 硬件 (GPU LED Bar + SSD Dotted Bar + Dual-LED Network Console)
+    // MARK: Tab 1 — Hardware (GPU LED Bar + SSD Dotted Bar + Dual-LED Network Console)
 
     private func renderIOHardware(ctx: CGContext, c: HUDResolvedColors) {
         let snap = frameData.snapshot
@@ -510,7 +510,7 @@ final class NothingDetailDeckView: CPURenderedView {
         HUDChartDrawer.drawText("GPU", at: CGPoint(x: padX, y: 43.0), font: lblFont, color: c.primaryInk)
         HUDChartDrawer.drawSegmentedLEDBar(
             in: ctx,
-            rect: CGRect(x: padX + 31, y: 46.5, width: 194, height: 5.5),
+            rect: CGRect(x: padX + 31, y: 46.5, width: 180, height: 5.5),
             fraction: snap.gpu.deviceUtilization / 100.0,
             segments: 14,
             highlightHotTail: true,
@@ -531,7 +531,7 @@ final class NothingDetailDeckView: CPURenderedView {
         HUDChartDrawer.drawText("SSD", at: CGPoint(x: padX, y: 64.5), font: lblFont, color: c.primaryInk)
         HUDChartDrawer.drawSegmentedLEDBar(
             in: ctx,
-            rect: CGRect(x: padX + 31, y: 68.0, width: 194, height: 5.5),
+            rect: CGRect(x: padX + 31, y: 68.0, width: 180, height: 5.5),
             fraction: snap.disk.usagePercent / 100.0,
             segments: 14,
             highlightHotTail: true,
@@ -541,11 +541,11 @@ final class NothingDetailDeckView: CPURenderedView {
         let ssdFree = TelemetryFormatter.formatStorageBytes(snap.disk.availableBytes, decimals: 0)
             .replacingOccurrences(of: " GB", with: "G")
         HUDChartDrawer.drawText(
-            "\(ssdFree)余",
-            at: CGPoint(x: bounds.width - padX - 46, y: 64.5),
+            "\(ssdFree) free",
+            at: CGPoint(x: bounds.width - padX - 61, y: 64.5),
             font: HUDFontCache.mono(size: 9.2, weight: .semibold),
             color: c.secondaryInk,
-            maxWidth: 46,
+            maxWidth: 61,
             alignment: .right
         )
 
@@ -740,7 +740,7 @@ final class WhisperCapsuleButton: FirstClickControlView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         setAccessibilityIdentifier("whisperCapsule")
-        toolTip = "点击切换实时摘要"
+        toolTip = "Cycle through live stats"
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
@@ -840,10 +840,10 @@ final class DashboardCanvasView: CPURenderedView {
         addSubview(settingsButton)
 
         pinButton.setAccessibilityIdentifier("pinButton")
-        pinButton.toolTip = "桌面置顶"
+        pinButton.toolTip = "Pin to desktop"
         settingsButton.setAccessibilityIdentifier("settingsButton")
         settingsButton.glyph = .sliders
-        settingsButton.toolTip = "偏好设置"
+        settingsButton.toolTip = "Settings"
 
         cpuHeroCard.onClick = { [weak self] in
             self?.selectSection(.details)
@@ -964,7 +964,7 @@ final class DashboardCanvasView: CPURenderedView {
             pinButton.isActive = isPinned
             pinButton.activeTint = colors.signal
             pinButton.colors = colors
-            pinButton.toolTip = isPinned ? "取消置顶" : "桌面置顶"
+            pinButton.toolTip = isPinned ? "Unpin from desktop" : "Pin to desktop"
         }
         if styleChanged {
             lastStaticStyleSig = colors.styleSignature

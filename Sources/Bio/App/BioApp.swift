@@ -355,10 +355,10 @@ enum BioMain {
         ctx.fill(CGRect(x: 0, y: 0, width: canvasW, height: canvasH))
 
         let styles: [(StatusBarStyle, String)] = [
-            (.bearIcon, "定制几何白熊微表情 (默认)"),
-            (.monoWave, "极细单色波形"),
-            (.minimalText, "极简数字"),
-            (.compactStack, "紧凑双行")
+            (.bearIcon, "\(StatusBarStyle.bearIcon.displayName) (default)"),
+            (.monoWave, StatusBarStyle.monoWave.displayName),
+            (.minimalText, StatusBarStyle.minimalText.displayName),
+            (.compactStack, StatusBarStyle.compactStack.displayName)
         ]
 
         for (i, pair) in styles.enumerated() {

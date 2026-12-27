@@ -44,7 +44,7 @@ Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor
 ---
 
 <p align="center">
-  <img src="docs/assets/bio_hero_preview.png" alt="Bio Dark Carbon & Light Chalk Preview" width="840" />
+  <img src="docs/assets/bio_hero_preview.png" alt="Bio in dark and light mode with Kuma running and cooling off" width="840" />
 </p>
 
 ## Why Bio?
@@ -57,7 +57,7 @@ Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor
   - **Interactive 3D Kuma Mascot**: Precompiled Metal spatial shader (`SpatialKuma.metallib`) with 4 live workload states (*Idle / Active / Boost / Thermal*), cursor-reactive 3D look-at parallax, spring tap feedback, and a 3-arc Glyph LED telemetry halo;
   - **Four Non-Redundant Visualizations**: 28-dot progressive Memory Ring, 12-core Hi-Fi peak equalizer, segmented GPU/SSD hardware LED bars + dual-color network activity LEDs, and a scrubbable 60-second dot-matrix waveform;
   - **Adaptive Appearance**: Follow System, Light Chalk, and Dark Carbon modes with three signal palettes (*Nothing Red / Cobalt Blue / Pure White*).
-- **Engineered for Sub-1% Overhead**:
+- **Low-overhead monitoring**:
   - Single `.utility` serial GCD queue and single `DispatchSourceTimer`;
   - Custom `CPURenderedView` 2× rasterization directly into `layer.contents`, eliminating hundreds of MB of offscreen compositor backing bloat;
   - Locked **`316 × 388 pt`** concentric panel geometry across Home and Settings (`0.00 pt` height drift) with instant first-click controls (`acceptsFirstMouse -> true`).
@@ -79,6 +79,8 @@ Four monochrome macOS template menu bar styles — featuring a homologous negati
 </details>
 
 ## Requirements
+
+The app and installer use English on all systems. [Chinese documentation](README.zh-CN.md) is also available.
 
 - **macOS 14.0 (Sonoma)** or later (Apple Silicon `arm64`; Liquid Glass backdrop automatically leverages native macOS glass APIs when available)
 - **Xcode 16+ / Swift 6.0** toolchain if building from source

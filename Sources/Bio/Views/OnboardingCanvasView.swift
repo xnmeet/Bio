@@ -161,7 +161,7 @@ final class OnboardingCanvasView: CPURenderedView {
         }
 
         // Concentric outer corner radius: sheet 24pt - 8pt margin = 16pt!
-        startButton.title = "开始实时监控  →"
+        startButton.title = "Start Monitoring  →"
         startButton.fontSize = 12.2
         startButton.isCapsule = false
         startButton.cornerRadius = 16.0
@@ -207,7 +207,7 @@ final class OnboardingCanvasView: CPURenderedView {
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 21, y: spotlightBarRect.midY), radius: 5.0, color: c.signal.withAlphaComponent(0.24))
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 21, y: spotlightBarRect.midY), radius: 2.7, color: c.signal)
         HUDChartDrawer.drawText(
-            "↑ 已常驻右上角菜单栏 · 左键展开 · 右键菜单",
+            "↑ Click Bio to open it. Right-click for options.",
             at: CGPoint(x: 31, y: spotlightBarRect.minY + 7.5),
             font: HUDFontCache.rounded(size: 9.8, weight: .medium),
             color: c.primaryInk,
@@ -236,27 +236,27 @@ final class OnboardingCanvasView: CPURenderedView {
         // Hero Copy
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 94.5, y: 61.5), radius: 2.3, color: c.signal)
         HUDChartDrawer.drawText(
-            "WELCOME // BIO v1.0",
+            "WELCOME // BIO",
             at: CGPoint(x: 101, y: 55.5),
             font: HUDFontCache.mono(size: 9.2, weight: .bold),
             color: c.signal
         )
         HUDChartDrawer.drawText(
-            "已就绪，常驻状态栏",
+            "Bio is in your menu bar",
             at: CGPoint(x: 92, y: 71.5),
             font: HUDFontCache.rounded(size: 15.0, weight: .bold),
             color: c.primaryInk,
             maxWidth: 206
         )
         HUDChartDrawer.drawText(
-            "Apple Silicon 原生轻量硬件监控",
+            "Built for Apple silicon.",
             at: CGPoint(x: 92, y: 94.0),
             font: HUDFontCache.rounded(size: 10.0, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 206
         )
         HUDChartDrawer.drawText(
-            "后台静置 ~0.04% CPU · 零常驻打扰",
+            "Check CPU, memory and more at a glance.",
             at: CGPoint(x: 92, y: 108.5),
             font: HUDFontCache.rounded(size: 10.0, weight: .regular),
             color: c.secondaryInk,
@@ -267,7 +267,7 @@ final class OnboardingCanvasView: CPURenderedView {
 
         // Architectural Spec Tags along bottom of Hero Card
         let specFont = HUDFontCache.mono(size: 8.5, weight: .semibold)
-        let specs = ["APPLE SILICON", "PURE APPKIT", "明暗自适应"]
+        let specs = ["APPLE SILICON", "PURE APPKIT", "LIGHT & DARK"]
         var sx: CGFloat = 20
         for (idx, label) in specs.enumerated() {
             HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: sx + 2, y: 141.5), radius: 1.7, color: idx == 0 ? c.signal : c.tertiaryInk)
@@ -278,12 +278,12 @@ final class OnboardingCanvasView: CPURenderedView {
         // 3. Quick-Setup Card 1: Launch at Login
         HUDChartDrawer.fillNothingTile(ctx, rect: launchCardRect, radius: 17, colors: c)
         HUDChartDrawer.drawText(
-            "开机自动启动",
+            "Launch at Login",
             at: CGPoint(x: 18, y: 171.5),
             font: HUDFontCache.rounded(size: 11.2, weight: .semibold),
             color: c.primaryInk
         )
-        let launchCaption = settings.launchAtLoginStatusNote ?? "通过系统登录项静默常驻，无需手动打开"
+        let launchCaption = settings.launchAtLoginStatusNote ?? "Start Bio automatically when you log in."
         HUDChartDrawer.drawText(
             launchCaption,
             at: CGPoint(x: 18, y: 188.5),
@@ -295,14 +295,14 @@ final class OnboardingCanvasView: CPURenderedView {
         // 4. Quick-Setup Card 2: Live Status Bar Style Picker + Embedded Menu Bar Preview
         HUDChartDrawer.fillNothingTile(ctx, rect: styleCardRect, radius: 17, colors: c)
         HUDChartDrawer.drawText(
-            "选择菜单栏样式",
+            "Choose a Menu Bar Style",
             at: CGPoint(x: 18, y: 228.5),
             font: HUDFontCache.rounded(size: 11.0, weight: .semibold),
             color: c.primaryInk
         )
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 243, y: 235.0), radius: 2.1, color: c.signal)
         HUDChartDrawer.drawText(
-            "实时预览 ↑",
+            "Live view",
             at: CGPoint(x: 249, y: 229.0),
             font: HUDFontCache.rounded(size: 9.2, weight: .semibold),
             color: c.signal

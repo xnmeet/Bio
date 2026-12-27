@@ -44,7 +44,7 @@
 ---
 
 <p align="center">
-  <img src="docs/assets/bio_hero_preview.png" alt="Bio 深邃碳黑与瓷白浅色预览" width="840" />
+  <img src="docs/assets/bio_hero_preview.png" alt="Bio 深浅色界面预览，Kuma 分别处于冲刺和降温状态" width="840" />
 </p>
 
 ## 为什么做 Bio？
@@ -79,6 +79,8 @@
 </details>
 
 ## 系统要求
+
+从 v1.0.2 起，应用和安装器在所有系统上均使用英文界面。项目文档保留中文和英文两个版本。
 
 - **macOS 14.0 (Sonoma)** 及以上（Apple Silicon `arm64`；在新版 macOS 上自动启用原生液态玻璃材质）
 - 从源码构建需 **Xcode 16+ / Swift 6.0** 工具链

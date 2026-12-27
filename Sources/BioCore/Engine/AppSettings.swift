@@ -10,17 +10,17 @@ public enum HUDThemePreset: String, CaseIterable, Sendable, Identifiable {
 
     public var displayName: String {
         switch self {
-        case .pureGlass: return "Nothing 红点"
-        case .silverTitanium: return "极光钴蓝"
-        case .obsidianSmoke: return "纯白极简"
+        case .pureGlass: return "Signal Red"
+        case .silverTitanium: return "Cobalt Blue"
+        case .obsidianSmoke: return "Pure White"
         }
     }
 
     public var subtitle: String {
         switch self {
-        case .pureGlass: return "极简黑白点阵 · Nothing 信号红"
-        case .silverTitanium: return "单色点阵 · 冰川钴蓝信号点"
-        case .obsidianSmoke: return "纯粹黑白灰阶 · 零彩色干扰"
+        case .pureGlass: return "Monochrome with red accents"
+        case .silverTitanium: return "Monochrome with blue accents"
+        case .obsidianSmoke: return "Grayscale only"
         }
     }
 }
@@ -35,10 +35,10 @@ public enum StatusBarStyle: String, CaseIterable, Sendable, Identifiable {
 
     public var displayName: String {
         switch self {
-        case .monoWave: return "极细波形"
-        case .bearIcon: return "白熊状态"
-        case .minimalText: return "极简数字"
-        case .compactStack: return "紧凑双行"
+        case .monoWave: return "Sparkline"
+        case .bearIcon: return "Kuma"
+        case .minimalText: return "Digits"
+        case .compactStack: return "Two Lines"
         }
     }
 }
@@ -52,9 +52,9 @@ public enum AppearanceMode: String, CaseIterable, Sendable, Identifiable {
 
     public var displayName: String {
         switch self {
-        case .system: return "跟随系统"
-        case .light: return "浅色"
-        case .dark: return "深色"
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
         }
     }
 }
@@ -252,7 +252,7 @@ public final class AppSettings {
 
     private func applyLaunchAtLogin(_ enabled: Bool) {
         guard Bundle.main.bundleURL.pathExtension == "app" else {
-            launchAtLoginStatusNote = "请从 Bio.app 启动以开启开机自启"
+            launchAtLoginStatusNote = "Open Bio.app to enable launch at login."
             return
         }
         do {
@@ -263,7 +263,7 @@ public final class AppSettings {
             }
             launchAtLoginStatusNote = nil
         } catch {
-            launchAtLoginStatusNote = "系统登录项设置失败：\(error.localizedDescription)"
+            launchAtLoginStatusNote = "Check Login Items in System Settings (error \((error as NSError).code))."
         }
     }
 }

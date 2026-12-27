@@ -10,9 +10,9 @@ public enum InspectSection: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .overview: return "IO 硬件"
-        case .processes: return "TOP 进程"
-        case .details: return "60s 波形"
+        case .overview: return "Hardware"
+        case .processes: return "Processes"
+        case .details: return "60s History"
         }
     }
 }
@@ -43,10 +43,10 @@ public enum BearMoodState: String, Sendable, Equatable, CaseIterable {
 
     public var badgeText: String {
         switch self {
-        case .chill: return "悠闲"
-        case .working: return "专注"
-        case .busy: return "冲刺"
-        case .overheated: return "偏热"
+        case .chill: return "Idle"
+        case .working: return "Working"
+        case .busy: return "Busy"
+        case .overheated: return "Hot"
         }
     }
 

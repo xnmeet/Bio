@@ -359,7 +359,7 @@ final class CapsuleSwitchView: FirstClickControlView {
     }
 }
 
-// MARK: - Nothing 3-Segment Pill Tab Bar (IO 硬件 / TOP 进程 / 60s 波形) with Red Signal Dot
+// MARK: - Nothing 3-Segment Pill Tab Bar (Hardware / Processes / 60s History) with Red Signal Dot
 
 final class SlidingTabBarView: CPURenderedView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -544,7 +544,7 @@ final class GlyphKumaMedallionView: FirstClickControlView {
         layer?.masksToBounds = false
         addSubview(spatialKumaView)
         setAccessibilityIdentifier("bearMascot")
-        toolTip = "拖动 3D 立体盘熊 · 点击摸头触发 Glyph 脉冲"
+        toolTip = "Drag to turn Kuma or click to pulse the halo"
         spatialKumaView.setMood(mood, isDark: true)
     }
 

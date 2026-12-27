@@ -45,12 +45,12 @@ final class SettingsCanvasView: CPURenderedView {
     private func setupControls() {
         closeButton.glyph = .close
         closeButton.setAccessibilityIdentifier("settingsCloseButton")
-        closeButton.toolTip = "返回"
+        closeButton.toolTip = "Back"
         closeButton.onClick = { [weak self] in self?.onClose?() }
         addSubview(closeButton)
 
         // Appearance buttons
-        let appWidths: [CGFloat] = [56, 36, 36]
+        let appWidths: [CGFloat] = [58, 43, 43]
         var ax: CGFloat = 308 - 10 - appWidths.reduce(0, +) - 6
         for (idx, pair) in appearanceButtons.enumerated() {
             let (mode, btn) = pair
@@ -116,9 +116,9 @@ final class SettingsCanvasView: CPURenderedView {
         let chipW = (300.0 - 20.0 - chipGap * 3) / 4.0
         let chips: [(TactilePillButton, String, String, () -> Void)] = [
             (cpuChip, "CPU", "chipCPU", { [weak self] in self?.settings.showCPUInStatusBar.toggle(); self?.refreshState() }),
-            (memChip, "内存", "chipMEM", { [weak self] in self?.settings.showMemoryInStatusBar.toggle(); self?.refreshState() }),
-            (netChip, "网速", "chipNET", { [weak self] in self?.settings.showNetworkInStatusBar.toggle(); self?.refreshState() }),
-            (gpuChip, "显卡", "chipGPU", { [weak self] in self?.settings.showGPUInStatusBar.toggle(); self?.refreshState() })
+            (memChip, "Memory", "chipMEM", { [weak self] in self?.settings.showMemoryInStatusBar.toggle(); self?.refreshState() }),
+            (netChip, "Network", "chipNET", { [weak self] in self?.settings.showNetworkInStatusBar.toggle(); self?.refreshState() }),
+            (gpuChip, "GPU", "chipGPU", { [weak self] in self?.settings.showGPUInStatusBar.toggle(); self?.refreshState() })
         ]
         for (idx, item) in chips.enumerated() {
             let btn = item.0
@@ -160,7 +160,7 @@ final class SettingsCanvasView: CPURenderedView {
         let actGap: CGFloat = 7.0
         let actW = (300.0 - 20.0 - actGap) / 2.0
         activityMonitorButton.frame = CGRect(x: 18, y: 347, width: actW, height: 24.5)
-        activityMonitorButton.title = "活动监视器"
+        activityMonitorButton.title = "Activity Monitor"
         activityMonitorButton.fontSize = 10.2
         activityMonitorButton.isCapsule = true
         activityMonitorButton.setAccessibilityIdentifier("activityMonitorButton")
@@ -168,7 +168,7 @@ final class SettingsCanvasView: CPURenderedView {
         addSubview(activityMonitorButton)
 
         quitButton.frame = CGRect(x: 18 + actW + actGap, y: 347, width: actW, height: 24.5)
-        quitButton.title = "退出 Bio"
+        quitButton.title = "Quit Bio"
         quitButton.fontSize = 10.2
         quitButton.isCapsule = true
         quitButton.setAccessibilityIdentifier("quitAppButton")
@@ -242,20 +242,20 @@ final class SettingsCanvasView: CPURenderedView {
         HUDChartDrawer.fillNothingTile(ctx, rect: statusBarCardRect, radius: 17, colors: c)
         HUDChartDrawer.fillNothingTile(ctx, rect: cadenceCardRect, radius: 17, colors: c)
 
-        // Header: Red dot + "BIO // 偏好设置"
+        // Header: Red dot + "BIO // SETTINGS"
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 20, y: 25), radius: 2.75, color: c.signal)
-        HUDChartDrawer.drawText("BIO // 偏好设置", at: CGPoint(x: 28, y: 19), font: HUDFontCache.mono(size: 10.2, weight: .bold), color: c.primaryInk)
+        HUDChartDrawer.drawText("BIO // SETTINGS", at: CGPoint(x: 28, y: 19), font: HUDFontCache.mono(size: 10.2, weight: .bold), color: c.primaryInk)
 
         let secFont = HUDFontCache.rounded(size: 10.2, weight: .semibold)
-        HUDChartDrawer.drawText("外观模式", at: CGPoint(x: 18, y: 60.5), font: secFont, color: c.secondaryInk)
+        HUDChartDrawer.drawText("Appearance", at: CGPoint(x: 18, y: 60.5), font: secFont, color: c.secondaryInk)
         HUDChartDrawer.drawDashedDivider(ctx, y: 85.0, minX: 18, maxX: 298, color: c.divider)
-        HUDChartDrawer.drawText("信号配色", at: CGPoint(x: 18, y: 92.5), font: secFont, color: c.secondaryInk)
+        HUDChartDrawer.drawText("Accent Color", at: CGPoint(x: 18, y: 92.5), font: secFont, color: c.secondaryInk)
 
-        HUDChartDrawer.drawText("状态栏样式", at: CGPoint(x: 18, y: 161.5), font: secFont, color: c.secondaryInk)
+        HUDChartDrawer.drawText("Menu Bar Style", at: CGPoint(x: 18, y: 161.5), font: secFont, color: c.secondaryInk)
 
         let rowFont = HUDFontCache.rounded(size: 10.8, weight: .medium)
-        HUDChartDrawer.drawText("刷新频率", at: CGPoint(x: 18, y: 286.5), font: rowFont, color: c.primaryInk)
-        HUDChartDrawer.drawText("登录时自动启动", at: CGPoint(x: 18, y: 312.5), font: rowFont, color: c.primaryInk)
+        HUDChartDrawer.drawText("Refresh Interval", at: CGPoint(x: 18, y: 286.5), font: rowFont, color: c.primaryInk)
+        HUDChartDrawer.drawText("Launch at Login", at: CGPoint(x: 18, y: 312.5), font: rowFont, color: c.primaryInk)
 
         if let note = settings.launchAtLoginStatusNote, !note.isEmpty {
             HUDChartDrawer.drawText(

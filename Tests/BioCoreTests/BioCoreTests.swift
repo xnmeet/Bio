@@ -4,6 +4,15 @@ import Testing
 
 @Suite("BioCore Unit & Hardware Telemetry Tests")
 struct BioCoreTests {
+    @Test("Dashboard and menu labels use English independently of system language")
+    func englishInterfaceLabels() {
+        #expect(InspectSection.allCases.map(\.title) == ["Hardware", "Processes", "60s History"])
+        #expect(AppearanceMode.allCases.map(\.displayName) == ["System", "Light", "Dark"])
+        #expect(StatusBarStyle.allCases.map(\.displayName) == ["Sparkline", "Kuma", "Digits", "Two Lines"])
+        #expect(HUDThemePreset.allCases.map(\.displayName) == ["Signal Red", "Cobalt Blue", "Pure White"])
+        #expect(BearMoodState.allCases.map(\.badgeText) == ["Idle", "Working", "Busy", "Hot"])
+    }
+
     @Test("RingBuffer maintains capacity and computes statistics")
     func testRingBuffer() {
         var buf = RingBuffer<Double>(capacity: 4)

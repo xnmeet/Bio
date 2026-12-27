@@ -305,8 +305,8 @@ func drawDMGBackground(in ctx: CGContext, width w: CGFloat, height h: CGFloat) {
     ctx.strokePath()
     ctx.restoreGState()
 
-    drawCenteredText("拖入右侧安装", centerX: midX, y: arrowY + 26, font: roundedFont(11.4, weight: .semibold), color: primaryInk)
-    drawCenteredText("DRAG TO APPLICATIONS", centerX: midX, y: arrowY + 44, font: monoFont(8.1, weight: .medium), color: tertiaryInk)
+    drawCenteredText("Drag to install", centerX: midX, y: arrowY + 26, font: roundedFont(11.4, weight: .semibold), color: primaryInk)
+    drawCenteredText("BIO.APP  →  APPLICATIONS", centerX: midX, y: arrowY + 44, font: monoFont(8.1, weight: .medium), color: tertiaryInk)
 
     // 8. Bottom 3-Step Onboarding Strip (generously clear of Finder icon captions at y ~ 256-274)
     ctx.saveGState()
@@ -328,9 +328,9 @@ func drawDMGBackground(in ctx: CGContext, width w: CGFloat, height h: CGFloat) {
     ctx.strokePath()
 
     let steps: [(String, String, Bool)] = [
-        ("01", "拖入 Applications", true),
-        ("02", "启动 Bio.app", false),
-        ("03", "右上角菜单栏常驻 · ~0.04% IDLE", false)
+        ("01", "Drag Bio to Applications", true),
+        ("02", "Open Bio", false),
+        ("03", "Click Bio in the menu bar", false)
     ]
     let numFont = monoFont(8.8, weight: .bold)
     let txtFont = roundedFont(10.0, weight: .medium)
