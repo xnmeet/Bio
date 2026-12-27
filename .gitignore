@@ -1,0 +1,35 @@
+# Swift Package Manager & Xcode
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+
+# Packaged macOS release artifacts
+dist/
+*.app/
+*.dmg
+*.icns.tmp
+*.metallib
+*.air
+
+# macOS Finder & editor metadata
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+*.swp
+*.swo
+*~
+
+# Blender autosave & local renders
+*.blend1
+*.blend2
+Assets/Blender/previews/
+
+# Local scratch & logs
+scratch/
+*.log
