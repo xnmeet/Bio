@@ -11,34 +11,18 @@
 纯原生 **Swift 6 + AppKit + CoreGraphics + Metal** 打造的 macOS 菜单栏系统资源监控应用，融合 **Apple 液态玻璃**、**Nothing OS 3.0 点阵工业美学** 与可交互 **3D 极地白熊吉祥物（Kuma）**。
 
 <p>
-  <a href="https://github.com/xnmeet/Bio/releases/latest">
-    <img src="https://img.shields.io/github/v/release/xnmeet/Bio?style=flat-square&color=D71921&label=Release" alt="最新版本" />
-  </a>
-  <a href="https://github.com/xnmeet/Bio/releases">
-    <img src="https://img.shields.io/github/downloads/xnmeet/Bio/total?style=flat-square&color=111318&label=Downloads" alt="下载量" />
-  </a>
-  <a href="https://github.com/xnmeet/Bio/stargazers">
-    <img src="https://img.shields.io/github/stars/xnmeet/Bio?style=flat-square&color=111318" alt="GitHub Stars" />
-  </a>
-  <a href="https://www.apple.com/macos/">
-    <img src="https://img.shields.io/badge/macOS-14.0%2B-111318?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
-  </a>
-  <a href="https://www.apple.com/mac/">
-    <img src="https://img.shields.io/badge/Apple_Silicon-arm64-111318?style=flat-square&logo=apple&logoColor=white" alt="Apple Silicon" />
-  </a>
-  <a href="https://swift.org/">
-    <img src="https://img.shields.io/badge/Swift-6.0-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
-  </a>
-  <a href="#仓库架构">
-    <img src="https://img.shields.io/badge/Dependencies-Zero-111318?style=flat-square" alt="零第三方依赖" />
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-D71921?style=flat-square" alt="MIT 开源协议" />
-  </a>
+  <a href="https://github.com/xnmeet/Bio/releases/latest"><code>最新版本</code></a>
+  <a href="https://www.apple.com/macos/"><code>macOS 14+</code></a>
+  <a href="https://www.apple.com/mac/"><code>Apple Silicon · arm64</code></a>
+  <a href="https://swift.org/"><code>Swift 6</code></a>
+  <a href="#仓库架构"><code>零第三方依赖</code></a>
+  <a href="LICENSE"><code>MIT</code></a>
 </p>
 
 <p>
   <a href="README.md">English</a> · <strong>简体中文</strong>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/xnmeet/Bio/releases">全部版本</a> · <a href="https://github.com/xnmeet/Bio/stargazers">GitHub 星标</a>
 </p>
 
 <p>

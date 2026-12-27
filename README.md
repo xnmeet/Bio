@@ -11,34 +11,18 @@
 Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor pairing **Liquid Glass** surfaces, **Nothing OS 3.0** dot-matrix telemetry, and an interactive 3D polar bear mascot (**Kuma**).
 
 <p>
-  <a href="https://github.com/xnmeet/Bio/releases/latest">
-    <img src="https://img.shields.io/github/v/release/xnmeet/Bio?style=flat-square&color=D71921&label=Release" alt="Latest Release" />
-  </a>
-  <a href="https://github.com/xnmeet/Bio/releases">
-    <img src="https://img.shields.io/github/downloads/xnmeet/Bio/total?style=flat-square&color=111318&label=Downloads" alt="Downloads" />
-  </a>
-  <a href="https://github.com/xnmeet/Bio/stargazers">
-    <img src="https://img.shields.io/github/stars/xnmeet/Bio?style=flat-square&color=111318" alt="GitHub Stars" />
-  </a>
-  <a href="https://www.apple.com/macos/">
-    <img src="https://img.shields.io/badge/macOS-14.0%2B-111318?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
-  </a>
-  <a href="https://www.apple.com/mac/">
-    <img src="https://img.shields.io/badge/Apple_Silicon-arm64-111318?style=flat-square&logo=apple&logoColor=white" alt="Apple Silicon" />
-  </a>
-  <a href="https://swift.org/">
-    <img src="https://img.shields.io/badge/Swift-6.0-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
-  </a>
-  <a href="#architecture">
-    <img src="https://img.shields.io/badge/Dependencies-Zero-111318?style=flat-square" alt="Zero Dependencies" />
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-D71921?style=flat-square" alt="License: MIT" />
-  </a>
+  <a href="https://github.com/xnmeet/Bio/releases/latest"><code>Latest release</code></a>
+  <a href="https://www.apple.com/macos/"><code>macOS 14+</code></a>
+  <a href="https://www.apple.com/mac/"><code>Apple Silicon · arm64</code></a>
+  <a href="https://swift.org/"><code>Swift 6</code></a>
+  <a href="#architecture"><code>Zero dependencies</code></a>
+  <a href="LICENSE"><code>MIT</code></a>
 </p>
 
 <p>
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/xnmeet/Bio/releases">All downloads</a> · <a href="https://github.com/xnmeet/Bio/stargazers">GitHub Stars</a>
 </p>
 
 <p>
