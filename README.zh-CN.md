@@ -105,14 +105,20 @@ swift test
 #    预编译 SpatialKuma.metallib 并签名打包 dist/Bio.app
 ./scripts/build-app.sh
 
-# （可选）生成 Retina 视觉定制 DMG 安装包（dist/Bio-1.0.0-arm64.dmg）
+# （可选）生成 Retina 视觉定制 DMG 安装包（dist/Bio-x.y.z-arm64.dmg）
 ./scripts/build-dmg.sh
 
 # 4. 在菜单栏启动 Bio
 open dist/Bio.app
 ```
 
-> **Developer ID 正式签名**：执行 `./scripts/build-app.sh` 或 `./scripts/build-dmg.sh` 时传入 `CODESIGN_IDENTITY="Developer ID Application: ..."` 即可启用 Hardened Runtime 与安全时间戳正式签名。
+### 发布已公证的安装包
+
+从 v1.0.1 起，GitHub Release 中的 DMG 和其中的 `Bio.app` 都附有 Apple 公证票据。ZIP 内含同一份应用。
+
+在 Mac 上配置 Developer ID Application 证书，并用 `xcrun notarytool store-credentials` 把公证凭据存入钥匙串。将 `CODESIGN_IDENTITY` 设为证书名称或指纹，`NOTARY_PROFILE` 设为钥匙串中的配置名称，然后运行 `./scripts/release.sh`。脚本会签名、提交公证、附加票据，并在验证成功后将 DMG、ZIP 和 `SHA256SUMS.txt` 写入 `dist/`。
+
+如果 `dist/` 中的应用和 DMG 已经附有公证票据，运行 `./scripts/release.sh --from-notarized` 即可验证两者并生成 ZIP 和校验文件。
 
 ### 内置诊断与无头验证命令
 
@@ -152,7 +158,8 @@ Bio/
 ├── docs/assets/                  # README 文档实景预览图
 └── scripts/
     ├── build-app.sh              # 一键 Release 打包、S3-B .icns 矢量生成与签名脚本
-    └── build-dmg.sh              # Retina 定制 DMG 安装器渲染与打包脚本
+    ├── build-dmg.sh              # Retina 定制 DMG 安装器渲染与打包脚本
+    └── release.sh                # 公证、验证安装包并生成 ZIP 和 SHA-256 校验文件
 ```
 
 ## 参与贡献

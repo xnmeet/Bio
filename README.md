@@ -105,14 +105,20 @@ swift test
 #    precompile SpatialKuma.metallib, and sign dist/Bio.app
 ./scripts/build-app.sh
 
-# (Optional) Build the Retina DMG installer (dist/Bio-1.0.0-arm64.dmg)
+# (Optional) Build the Retina DMG installer (dist/Bio-x.y.z-arm64.dmg)
 ./scripts/build-dmg.sh
 
 # 4. Launch Bio in the macOS menu bar
 open dist/Bio.app
 ```
 
-> **Developer ID Signing**: Pass `CODESIGN_IDENTITY="Developer ID Application: ..."` when invoking `./scripts/build-app.sh` or `./scripts/build-dmg.sh` to sign with Hardened Runtime and secure timestamps.
+### Preparing a notarized release
+
+Starting with v1.0.1, both the DMG and the enclosed `Bio.app` on GitHub Releases have Apple notarization tickets stapled to them. The ZIP contains the same app.
+
+Install a Developer ID Application certificate and save your notarization credentials in Keychain with `xcrun notarytool store-credentials`. Set `CODESIGN_IDENTITY` to the certificate name or fingerprint and `NOTARY_PROFILE` to the Keychain profile name. Run `./scripts/release.sh` to sign, notarize, staple, and verify the app and DMG. The DMG, ZIP, and `SHA256SUMS.txt` are written to `dist/`.
+
+If the app and DMG in `dist/` already have stapled tickets, run `./scripts/release.sh --from-notarized` to verify both and generate the ZIP and checksums.
 
 ### Diagnostic & QA CLI Flags
 
@@ -152,7 +158,8 @@ Bio/
 ├── docs/assets/                  # README visual showcase screenshots
 └── scripts/
     ├── build-app.sh              # End-to-end Release bundler, S3-B .icns generator & codesigner
-    └── build-dmg.sh              # Retina DMG installer artboard generator & bundler
+    ├── build-dmg.sh              # Retina DMG installer artboard generator & bundler
+    └── release.sh                # Notarization, package verification, ZIP and SHA-256 checksums
 ```
 
 ## Contributing

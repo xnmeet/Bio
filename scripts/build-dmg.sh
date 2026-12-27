@@ -48,7 +48,7 @@ else
     echo "==> [1/6] Reusing existing ${APP_BUNDLE} (--skip-app-build)..."
 fi
 
-VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${APP_BUNDLE}/Contents/Info.plist" 2>/dev/null || echo "1.0.0")"
+VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${APP_BUNDLE}/Contents/Info.plist")"
 ARCH="$(uname -m)"
 FINAL_DMG="${DIST_DIR}/${APP_NAME}-${VERSION}-${ARCH}.dmg"
 
