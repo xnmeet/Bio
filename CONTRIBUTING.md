@@ -49,7 +49,7 @@ swift build
 
 Bio's identity rests on **extreme visual restraint** and **near-zero system overhead**. Please preserve these principles in every PR:
 
-1. **Zero Runtime Dependencies**: Keep `Package.swift` free of external runtime packages. Rely strictly on macOS system frameworks (`AppKit`, `CoreGraphics`, `QuartzCore`, `Metal`, `IOKit`, `ServiceManagement`).
+1. **Native monitoring** uses only system frameworks. Keep `BioCore` and `Package.swift` free of external dependencies. Developer ID builds embed a checksum-pinned copy of Sparkle for updates.
 2. **Pure AppKit + CoreGraphics + Metal**: Do not introduce SwiftUI hosting views or SceneKit inside the live HUD — `CPURenderedView` intentionally rasterizes 2× canvases directly into `layer.contents` to avoid compositor memory bloat.
 3. **Strict Resource Budgets**:
    - Keep telemetry collection on the single `.utility` serial GCD queue and single `DispatchSourceTimer`.

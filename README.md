@@ -15,7 +15,7 @@ Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor
   <a href="https://www.apple.com/macos/"><code>macOS 14+</code></a>
   <a href="https://www.apple.com/mac/"><code>Apple Silicon · arm64</code></a>
   <a href="https://swift.org/"><code>Swift 6</code></a>
-  <a href="#architecture"><code>Zero dependencies</code></a>
+  <a href="#architecture"><code>Native monitoring</code></a>
   <a href="LICENSE"><code>MIT</code></a>
 </p>
 
@@ -51,7 +51,7 @@ Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor
 
 **Bio** (from *Biometrics / Vitality*) treats your Mac's telemetry like living vitals — CPU load as pulse, memory as breathing room, thermals as temperature — delivered inside a restrained, instrument-grade macOS menu bar popover with near-zero background footprint and **zero invasive privacy permissions**.
 
-- **Pure Native, Zero Dependencies, Zero Privacy Prompts**: Built strictly with **AppKit**, **CoreGraphics**, **Metal**, **GCD**, and direct **Darwin / Mach / IOKit** collectors. No Accessibility, Input Monitoring, Screen Recording, or Full Disk Access permissions required.
+- **Native monitoring** uses **AppKit**, **CoreGraphics**, **Metal**, **GCD**, and direct **Darwin / Mach / IOKit** collectors. No Accessibility, Input Monitoring, Screen Recording, or Full Disk Access permissions required.
 - **Nothing OS 3.0 × Apple Liquid Glass**:
   - **5×7 LED Dot-Matrix CPU Hero** with 16-column red-dot **Peak-Hold** trend spectrum;
   - **Interactive Kuma mascot** with four workload states (*Idle / Active / Boost / Thermal*). Metal prepares the blink frames once per state. Core Animation handles taps and drags. Moving the pointer across the panel leaves Kuma at rest.
@@ -80,8 +80,6 @@ Four monochrome macOS template menu bar styles — featuring a homologous negati
 
 ## Requirements
 
-The app and installer use English on all systems. [Chinese documentation](README.zh-CN.md) is also available.
-
 - **macOS 14.0 (Sonoma)** or later (Apple Silicon `arm64`; Liquid Glass backdrop automatically leverages native macOS glass APIs when available)
 - **Xcode 16+ / Swift 6.0** toolchain if building from source
 
@@ -92,6 +90,12 @@ The app and installer use English on all systems. [Chinese documentation](README
 1. Download the latest **`Bio-x.y.z-arm64.dmg`** from **[GitHub Releases](https://github.com/xnmeet/Bio/releases/latest)**.
 2. Open the DMG and drag **`Bio.app`** into **`Applications`**.
 3. Launch **Bio** from Applications — the icon appears cleanly in your menu bar.
+
+### Updates
+
+If you’re on 1.0.3 or earlier, install the latest release manually once. Starting with 1.0.4, Bio checks GitHub for updates daily and asks before downloading or installing anything. Open **Settings → Updates…** or right-click the menu bar icon to check now or turn off **Check Daily for Updates**.
+
+Release builds include [Sparkle](https://sparkle-project.org/) for updates. Update checks send no monitoring data or process names. Source builds using the default ad hoc signature have no updater.
 
 ### Option 2 — Build from Source
 
@@ -116,11 +120,9 @@ open dist/Bio.app
 
 ### Preparing a notarized release
 
-Starting with v1.0.1, both the DMG and the enclosed `Bio.app` on GitHub Releases have Apple notarization tickets stapled to them. The ZIP contains the same app.
-
-Install a Developer ID Application certificate and save your notarization credentials in Keychain with `xcrun notarytool store-credentials`. Set `CODESIGN_IDENTITY` to the certificate name or fingerprint and `NOTARY_PROFILE` to the Keychain profile name. Run `./scripts/release.sh` to sign, notarize, staple, and verify the app and DMG. The DMG, ZIP, and `SHA256SUMS.txt` are written to `dist/`.
-
-If the app and DMG in `dist/` already have stapled tickets, run `./scripts/release.sh --from-notarized` to verify both and generate the ZIP and checksums.
+1. Increment both version fields in `scripts/build-app.sh`. Use the original Bio signing Mac with a Developer ID Application certificate, the Sparkle private key in Keychain under account `com.bio.monitor`, and a notarization profile saved with `xcrun notarytool store-credentials`. Keep a secure backup of the update key outside the repository. Forks need their own bundle ID, update URLs and [signing keys](https://sparkle-project.org/documentation/).
+2. Set `CODESIGN_IDENTITY` and `NOTARY_PROFILE`. Optionally set `BIO_RELEASE_NOTES` to an absolute path to a plain-text file. Run `./scripts/release.sh`. Use `./scripts/release.sh --from-notarized` when the app and DMG in `dist/` are already notarized and stapled.
+3. Upload the DMG, ZIP, `appcast.xml` and `SHA256SUMS.txt` from `dist/` together as a draft GitHub Release tagged `v<version>`. Verify the assets before marking it Latest. Bio uses [the latest release’s signed feed](https://github.com/xnmeet/Bio/releases/latest/download/appcast.xml). Editing the XML or replacing the ZIP requires signing the feed again.
 
 ### Diagnostic & QA CLI Flags
 
@@ -161,7 +163,7 @@ Bio/
 └── scripts/
     ├── build-app.sh              # End-to-end Release bundler, S3-B .icns generator & codesigner
     ├── build-dmg.sh              # Retina DMG installer artboard generator & bundler
-    └── release.sh                # Notarization, package verification, ZIP and SHA-256 checksums
+    └── release.sh                # Notarization, signed update feed and checksums
 ```
 
 ## Contributing

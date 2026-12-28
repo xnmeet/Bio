@@ -49,7 +49,7 @@ swift build
 
 Bio 的核心竞争力在于 **极致克制的视觉审美** 与 **近乎为零的系统开销**。提交 PR 时请务必遵守以下原则：
 
-1. **零第三方运行时依赖**：`Package.swift` 保持纯净，仅链接 macOS 原生系统框架（`AppKit`、`CoreGraphics`、`QuartzCore`、`Metal`、`IOKit`、`ServiceManagement`）。
+1. **原生监控**仅使用系统框架，保持 `BioCore` 和 `Package.swift` 无外部依赖。使用 Developer ID 签名打包时，构建脚本会校验并嵌入指定版本的 Sparkle 用于应用更新。
 2. **纯 AppKit + CoreGraphics + Metal**：请勿在常驻面板中引入 SwiftUI 托管视图或 SceneKit；项目刻意采用 `CPURenderedView` 2× 光栅化直写 `layer.contents`，以避免系统离屏渲染导致的高额显存/内存膨胀。
 3. **严格性能预算**：
    - 所有采集统一调度在单个 `.utility` 串行 GCD 队列与单个 `DispatchSourceTimer` 上；

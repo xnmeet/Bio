@@ -8,6 +8,9 @@ final class StatusBarController: NSObject {
     private let settings: AppSettings
     private let renderer = StatusBarHUDRenderer()
 
+    #if BIO_SPARKLE
+    private var updater: BioUpdater?
+    #endif
     private let statusItem: NSStatusItem?
     private var glassPanel: FloatingHUDPanel?
     private var rootContainer: HUDRootContainerView?
@@ -37,6 +40,14 @@ final class StatusBarController: NSObject {
         super.init()
 
         configureStatusItem()
+        #if BIO_SPARKLE
+        if let button = statusItem?.button, !InstallLocationGuard.shouldPromptForCurrentBundle() {
+            updater = BioUpdater(button: button) { [weak self] in
+                guard let self, !self.isPinned else { return }
+                self.hidePanel(animated: false)
+            }
+        }
+        #endif
         installReadOnlyThemeObserver()
 
         engine.onStatusBarFrame = { [weak self] frame in
@@ -158,6 +169,13 @@ final class StatusBarController: NSObject {
         panel.applyAppearanceMode(settings.appearanceMode)
 
         let root = HUDRootContainerView(settings: settings)
+        #if BIO_SPARKLE
+        root.settingsView.updatesButton.isHidden = statusItem != nil && updater == nil
+        root.settingsView.updatesButton.onClick = { [weak self, weak root] in
+            guard let button = root?.settingsView.updatesButton else { return }
+            self?.updater?.showMenu(from: button)
+        }
+        #endif
         root.setPinned(isPinned)
         root.setSection(currentSection, notify: false)
 
@@ -381,6 +399,13 @@ final class StatusBarController: NSObject {
 
         menu.addItem(.separator())
 
+        #if BIO_SPARKLE
+        if let updater {
+            updater.addItems(to: menu)
+            menu.addItem(.separator())
+        }
+        #endif
+
         let quitItem = NSMenuItem(title: "Quit Bio", action: #selector(menuQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
@@ -601,6 +626,9 @@ final class StatusBarController: NSObject {
         root.setShowSettings(true)
         pump(0.05)
         checkHit(root.settingsView.closeButton, name: "settingsCloseButton")
+        #if BIO_SPARKLE
+        checkHit(root.settingsView.updatesButton, name: "updatesButton")
+        #endif
         for (m, b) in root.settingsView.appearanceButtons { checkHit(b, name: "appearance_\(m.rawValue)") }
         for (t, b) in root.settingsView.themeButtons { checkHit(b, name: "theme_\(t.rawValue)") }
         for (s, b) in root.settingsView.styleButtons { checkHit(b, name: "sbStyle_\(s.rawValue)") }

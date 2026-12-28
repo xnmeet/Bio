@@ -13,12 +13,21 @@ RESOURCES_DIR="${CONTENTS_DIR}/Resources"
 
 echo "==> [1/4] Building ${APP_NAME} (Release)..."
 cd "${ROOT_DIR}"
-swift build -c release --product "${PRODUCT_NAME}"
+ICON_WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "${ICON_WORK_DIR}"' EXIT
+SIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
+if [[ "$SIGN_IDENTITY" != "-" ]]; then
+    sparkle="$ICON_WORK_DIR/Sparkle"
+    "$SCRIPT_DIR/sparkle.sh" "$sparkle"
+    swift build -c release --product "$PRODUCT_NAME" \
+        -Xswiftc -DBIO_SPARKLE -Xswiftc "-F$sparkle" \
+        -Xlinker "-F$sparkle" -Xlinker -rpath -Xlinker "@executable_path/../Frameworks"
+else
+    swift build -c release --product "$PRODUCT_NAME"
+fi
 BIN_PATH="$(swift build -c release --show-bin-path)/${PRODUCT_NAME}"
 
 echo "==> [2/4] Generating Bio S3-B Swiss Negative-Space AppIcon (.icns)..."
-ICON_WORK_DIR="$(mktemp -d)"
-trap 'rm -rf "${ICON_WORK_DIR}"' EXIT
 ICONSET_DIR="${ICON_WORK_DIR}/AppIcon.iconset"
 mkdir -p "${ICONSET_DIR}"
 
@@ -390,9 +399,9 @@ cat > "${CONTENTS_DIR}/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.3</string>
+    <string>1.0.4</string>
     <key>CFBundleVersion</key>
-    <string>4</string>
+    <string>5</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>
@@ -407,20 +416,44 @@ cat > "${CONTENTS_DIR}/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-plutil -lint "${CONTENTS_DIR}/Info.plist"
+plist="$CONTENTS_DIR/Info.plist"
+if [[ "$SIGN_IDENTITY" != "-" ]]; then
+    # Only distribution builds can update. The private key stays in Keychain.
+    plutil -insert SUFeedURL -string 'https://github.com/xnmeet/Bio/releases/latest/download/appcast.xml' "$plist"
+    plutil -insert SUPublicEDKey -string 'YItp7MHNhj67OQyVq8YQqOjwYEoc7ScvkbDCQQFi5H0=' "$plist"
+    plutil -insert SURequireSignedFeed -bool true "$plist"
+    plutil -insert SURequireFeedBundleIdentifier -bool true "$plist"
+    plutil -insert SUVerifyUpdateBeforeExtraction -bool true "$plist"
+    plutil -insert SUEnableAutomaticChecks -bool true "$plist"
+    plutil -insert SUScheduledCheckInterval -integer 86400 "$plist"
+    plutil -insert SUAutomaticallyUpdate -bool false "$plist"
+    plutil -insert SUAllowsAutomaticUpdates -bool false "$plist"
+    plutil -insert SUEnableSystemProfiling -bool false "$plist"
 
-SIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
-xattr -cr "${APP_BUNDLE}"
-if [[ "${SIGN_IDENTITY}" == "-" ]]; then
-    echo "==> [4/4] Applying ad-hoc codesign (set CODESIGN_IDENTITY to sign with Developer ID)..."
-    codesign --force --deep --sign - "${APP_BUNDLE}"
-else
-    echo "==> [4/4] Signing ${APP_BUNDLE} with Developer ID (${SIGN_IDENTITY}) + Hardened Runtime..."
-    codesign --force --deep --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_BUNDLE}"
+    framework="$CONTENTS_DIR/Frameworks/Sparkle.framework"
+    mkdir -p "$CONTENTS_DIR/Frameworks"
+    ditto "$sparkle/Sparkle.framework" "$framework"
+    cp "$sparkle/LICENSE" "$RESOURCES_DIR/Sparkle-LICENSE.txt"
+    # Build-time headers and modules are not needed by the shipped framework.
+    rm -rf "$framework"/{Headers,PrivateHeaders,Modules} "$framework/Versions/B"/{Headers,PrivateHeaders,Modules}
 fi
-codesign --verify --deep --strict --verbose=2 "${APP_BUNDLE}"
-
-echo ""
-echo "Done! App bundle ready at:"
-echo "  ${APP_BUNDLE}"
-echo "Launch with: open \"${APP_BUNDLE}\""
+plutil -lint "$plist"
+xattr -cr "${APP_BUNDLE}"
+if [[ "$SIGN_IDENTITY" == "-" ]]; then
+    echo "==> [4/4] Applying ad-hoc signature..."
+    codesign --force --sign - "$APP_BUNDLE"
+else
+    echo "==> [4/4] Signing Sparkle helpers and Bio with Developer ID..."
+    sign_code() {
+        codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$1"
+    }
+    components="$framework/Versions/B"
+    for service in "$components"/XPCServices/*.xpc; do sign_code "$service"; done
+    sign_code "$components/Autoupdate"
+    sign_code "$components/Updater.app"
+    sign_code "$framework"
+    sign_code "$APP_BUNDLE"
+    otool -L "$MACOS_DIR/$APP_NAME" | grep -F '@rpath/Sparkle.framework/'
+fi
+codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
+echo "App bundle ready at $APP_BUNDLE"

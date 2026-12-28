@@ -11,6 +11,9 @@ final class SettingsCanvasView: CPURenderedView {
     private var colors: HUDResolvedColors?
 
     let closeButton = TactileCircleButton(frame: CGRect(x: 274, y: 12, width: 26, height: 26))
+    #if BIO_SPARKLE
+    let updatesButton = TactilePillButton(frame: CGRect(x: 184, y: 14, width: 82, height: 22))
+    #endif
     let appearanceButtons: [(AppearanceMode, TactilePillButton)]
     let themeButtons: [(HUDThemePreset, TactilePillButton)]
     let styleButtons: [(StatusBarStyle, TactilePillButton)]
@@ -48,6 +51,14 @@ final class SettingsCanvasView: CPURenderedView {
         closeButton.toolTip = "Back"
         closeButton.onClick = { [weak self] in self?.onClose?() }
         addSubview(closeButton)
+        #if BIO_SPARKLE
+        updatesButton.title = "Updates…"
+        updatesButton.fontSize = 10.2
+        updatesButton.toolTip = "Check for updates or change the daily check setting"
+        updatesButton.setAccessibilityIdentifier("updatesButton")
+        updatesButton.setAccessibilityLabel("Software Updates")
+        addSubview(updatesButton)
+        #endif
 
         // Appearance buttons
         let appWidths: [CGFloat] = [58, 43, 43]
@@ -184,6 +195,11 @@ final class SettingsCanvasView: CPURenderedView {
     func refreshState() {
         guard let c = colors else { return }
 
+        #if BIO_SPARKLE
+        updatesButton.colors = c
+        updatesButton.customFill = c.subtleFill
+        updatesButton.customTextColor = c.primaryInk
+        #endif
         closeButton.colors = c
         closeButton.activeTint = c.signal
 

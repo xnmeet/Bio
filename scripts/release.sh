@@ -53,9 +53,25 @@ spctl --assess --type open --context context:primary-signature -vv "$dmg"
 hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mountpoint" "$dmg" >/dev/null
 xcrun stapler validate "$mountpoint/Bio.app"
 codesign --verify --deep --strict "$mountpoint/Bio.app"
-diff -qr "$app" "$mountpoint/Bio.app"
+diff --no-dereference -qr "$app" "$mountpoint/Bio.app"
 
 ditto -c -k --sequesterRsrc --keepParent "$app" "$scratch/$base.zip"
 mv "$scratch/$base.zip" "dist/$base.zip"
-(cd dist && shasum -a 256 "$base.dmg" "$base.zip" > SHA256SUMS.txt)
+
+# Sign only the final ZIP. Publish appcast.xml alongside it in the same
+# GitHub release so the stable "latest" URL never points at a future build.
+feed="$scratch/feed"
+mkdir -p "$feed"
+./scripts/sparkle.sh "$scratch/sparkle"
+cp "dist/$base.zip" "$feed/"
+if [[ -n "${BIO_RELEASE_NOTES:-}" ]]; then
+    cp "$BIO_RELEASE_NOTES" "$feed/$base.txt"
+fi
+"$scratch/sparkle/bin/generate_appcast" --account com.bio.monitor \
+    --download-url-prefix "https://github.com/xnmeet/Bio/releases/download/v$version/" \
+    --link "https://github.com/xnmeet/Bio/releases/tag/v$version" \
+    --maximum-deltas 0 --embed-release-notes "$feed"
+swift scripts/verify-appcast.swift "$app" "$feed/appcast.xml" "dist/$base.zip"
+mv "$feed/appcast.xml" dist/appcast.xml
+(cd dist && shasum -a 256 "$base.dmg" "$base.zip" appcast.xml > SHA256SUMS.txt)
 echo "Verified release files in dist/ for $base"

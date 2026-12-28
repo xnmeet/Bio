@@ -15,7 +15,7 @@
   <a href="https://www.apple.com/macos/"><code>macOS 14+</code></a>
   <a href="https://www.apple.com/mac/"><code>Apple Silicon · arm64</code></a>
   <a href="https://swift.org/"><code>Swift 6</code></a>
-  <a href="#仓库架构"><code>零第三方依赖</code></a>
+  <a href="#仓库架构"><code>原生监控</code></a>
   <a href="LICENSE"><code>MIT</code></a>
 </p>
 
@@ -51,7 +51,7 @@
 
 **Bio** 取自 *Biometrics / Vitality（生命体征）*——把 CPU 负载视作脉搏、内存占用视作呼吸、机身热量视作体温，以克制、低干扰的仪器级菜单栏浮窗呈现，**零敏感隐私权限弹窗**，同时把后台资源开销压到近乎为零。
 
-- **纯原生、零第三方依赖、零敏感权限**：完全基于 **AppKit**、**CoreGraphics**、**Metal**、**GCD** 与 **Darwin / Mach / IOKit** 系统底层接口直读实现。无需「辅助功能」「输入监控」「屏幕录制」或「完全磁盘访问权限」，无 SwiftUI / SceneKit / Electron 开销。
+- **原生监控**基于 **AppKit**、**CoreGraphics**、**Metal**、**GCD** 与 **Darwin / Mach / IOKit** 系统底层接口直读实现。无需「辅助功能」「输入监控」「屏幕录制」或「完全磁盘访问权限」，无 SwiftUI / SceneKit / Electron 开销。
 - **Nothing OS 3.0 × Apple 液态玻璃**：
   - **5×7 真圆形 LED 点阵 CPU 主卡**：搭配 16 柱信号红点 **Peak-Hold 峰值驻留**趋势条；
   - **可交互白熊 Kuma** 随负载切换悠闲、专注、冲刺、偏热四种状态。Metal 为每种睁眼状态生成一次眨眼帧，Core Animation 负责点击回弹和拖动。鼠标掠过面板时，小熊保持静止。
@@ -80,8 +80,6 @@
 
 ## 系统要求
 
-从 v1.0.2 起，应用和安装器在所有系统上均使用英文界面。项目文档保留中文和英文两个版本。
-
 - **macOS 14.0 (Sonoma)** 及以上（Apple Silicon `arm64`；在新版 macOS 上自动启用原生液态玻璃材质）
 - 从源码构建需 **Xcode 16+ / Swift 6.0** 工具链
 
@@ -92,6 +90,12 @@
 1. 前往 **[GitHub Releases](https://github.com/xnmeet/Bio/releases/latest)** 下载最新 **`Bio-x.y.z-arm64.dmg`**。
 2. 双击打开 DMG，将 **`Bio.app`** 拖入 **`Applications`** 文件夹。
 3. 从「应用程序」启动 **Bio**，图标即会出现在顶部菜单栏中。
+
+### 应用更新
+
+使用 1.0.3 或更早版本的用户需手动安装一次新版。从 1.0.4 开始，Bio 每天向 GitHub 检查一次更新，由你决定是否下载和安装。打开 **Settings → Updates…** 或右键点按菜单栏图标，可手动检查或关闭 **Check Daily for Updates**。
+
+正式版通过 [Sparkle](https://sparkle-project.org/) 更新。检查时不会上传监控数据或进程名称。默认使用临时签名的本地构建不包含更新器。
 
 ### 方式二：从源码编译
 
@@ -116,11 +120,9 @@ open dist/Bio.app
 
 ### 发布已公证的安装包
 
-从 v1.0.1 起，GitHub Release 中的 DMG 和其中的 `Bio.app` 都附有 Apple 公证票据。ZIP 内含同一份应用。
-
-在 Mac 上配置 Developer ID Application 证书，并用 `xcrun notarytool store-credentials` 把公证凭据存入钥匙串。将 `CODESIGN_IDENTITY` 设为证书名称或指纹，`NOTARY_PROFILE` 设为钥匙串中的配置名称，然后运行 `./scripts/release.sh`。脚本会签名、提交公证、附加票据，并在验证成功后将 DMG、ZIP 和 `SHA256SUMS.txt` 写入 `dist/`。
-
-如果 `dist/` 中的应用和 DMG 已经附有公证票据，运行 `./scripts/release.sh --from-notarized` 即可验证两者并生成 ZIP 和校验文件。
+1. 在 `scripts/build-app.sh` 递增版本号和构建号。使用已有 Developer ID Application 证书、Sparkle 私钥和公证配置的发布 Mac。更新密钥保存在钥匙串的 `com.bio.monitor` 账户中，请在仓库外安全备份。派生项目需配置自己的应用标识、更新地址和[签名密钥](https://sparkle-project.org/documentation/)。
+2. 设置 `CODESIGN_IDENTITY` 和 `NOTARY_PROFILE`，如有纯文本更新说明，将其绝对路径写入 `BIO_RELEASE_NOTES`，再运行 `./scripts/release.sh`。若 `dist/` 中的应用和 DMG 已公证并附加票据，运行 `./scripts/release.sh --from-notarized`。
+3. 将 `dist/` 中的 DMG、ZIP、`appcast.xml` 和 `SHA256SUMS.txt` 一起上传至标签为 `v<版本号>` 的 GitHub Release 草稿。核对附件后再发布并标为 Latest。Bio 使用[最新版本的签名清单](https://github.com/xnmeet/Bio/releases/latest/download/appcast.xml)。修改 XML 或替换 ZIP 需要重新签署清单。
 
 ### 内置诊断与无头验证命令
 
