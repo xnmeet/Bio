@@ -20,7 +20,7 @@ public final class DiskCollector: Sendable {
     }
 
     public func sample() -> DiskMetrics {
-        let capacity = readVolumeCapacityFast()
+        let capacity = Self.readVolumeCapacity(at: "/") ?? (total: 0, used: 0, available: 0)
         let ioBytes = readTotalDiskIOBytes()
         let now = ContinuousClock.now
 
@@ -77,16 +77,14 @@ public final class DiskCollector: Sendable {
 
     /// Pure Darwin `statfs("/")` (~0.005 ms) — avoids URLResourceKey.volumeAvailableCapacityForImportantUsageKey
     /// which makes a 15–20ms synchronous XPC IPC call to APFS CacheDelete daemon on every sample!
-    private func readVolumeCapacityFast() -> (total: UInt64, used: UInt64, available: UInt64) {
+    static func readVolumeCapacity(at path: String) -> (total: UInt64, used: UInt64, available: UInt64)? {
         var st = statfs()
-        guard statfs("/", &st) == 0 else {
-            return (0, 0, 0)
-        }
+        guard statfs(path, &st) == 0, st.f_blocks > 0 else { return nil }
         let blockSize = UInt64(st.f_bsize)
-        let total = UInt64(st.f_blocks).multipliedReportingOverflow(by: blockSize).partialValue
-        let available = UInt64(st.f_bavail).multipliedReportingOverflow(by: blockSize).partialValue
-        let used = total > available ? (total - available) : 0
-        return (total, used, available)
+        let (total, overflow) = UInt64(st.f_blocks).multipliedReportingOverflow(by: blockSize)
+        guard !overflow, total > 0 else { return nil }
+        let available = min(UInt64(st.f_bavail), UInt64(st.f_blocks)) * blockSize
+        return (total, total - available, available)
     }
 
     private func readTotalDiskIOBytes() -> (read: UInt64, write: UInt64) {

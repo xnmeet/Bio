@@ -120,6 +120,17 @@ enum BioMain {
         }
         let frame = engine.currentFrame
 
+        for dark in [true, false] {
+            renderPanelPreview(
+                settings: settings, frame: frame, section: .overview, showSettings: false,
+                adjacent: .device, isDark: dark,
+                to: dirURL.appendingPathComponent(dark ? "tabs-dark.png" : "tabs-light.png")
+            )
+            renderPanelPreview(
+                settings: settings, frame: frame, section: .device, showSettings: false, isDark: dark,
+                to: dirURL.appendingPathComponent(dark ? "device-dark.png" : "device-light.png")
+            )
+        }
         renderPanelPreview(
             settings: settings,
             frame: frame,
@@ -229,23 +240,23 @@ enum BioMain {
         section: InspectSection,
         showSettings: Bool,
         showOnboarding: Bool = false,
+        adjacent: InspectSection? = nil,
         isDark: Bool,
         to url: URL
     ) {
         let contentSize = DashboardCanvasView.canvasSize
         let pad: CGFloat = 22
-        let totalW = Int(contentSize.width + pad * 2)
+        let sections = [section, adjacent].compactMap { $0 }
+        let totalW = Int((contentSize.width + pad) * CGFloat(sections.count) + pad)
         let totalH = Int(contentSize.height + pad * 2)
 
         let root = HUDRootContainerView(settings: settings)
         root.frame = NSRect(origin: .zero, size: contentSize)
         root.setOfflineDarkOverride(isDark)
-        root.setSection(section, notify: false)
         root.setShowSettings(showSettings, notify: false)
         root.setShowOnboarding(showOnboarding)
         root.update(frameData: frame)
-        root.repaintAll(immediate: true)
-        root.layoutSubtreeIfNeeded()
+        root.dashboardView.detailDeck.maskIPForPreview = true
 
         // Composite onto soft Liquid Glass preview backdrop
         guard let outRep = NSBitmapImageRep(
@@ -287,41 +298,50 @@ enum BioMain {
             }
         }
 
-        // Translucent unified Liquid Glass sheet (24pt rounded, zero outer gray bezel)
-        let sheetRect = CGRect(x: pad, y: pad, width: contentSize.width, height: contentSize.height)
-        ctx.saveGState()
-        ctx.addPath(CGPath(roundedRect: sheetRect, cornerWidth: 24, cornerHeight: 24, transform: nil))
-        ctx.clip()
+        for (column, selected) in sections.enumerated() {
+            root.setSection(selected, notify: false)
+            if !showSettings && !showOnboarding {
+                root.dashboardView.detailDeck.devices.loadPreview()
+            }
+            root.repaintAll(immediate: true)
+            root.layoutSubtreeIfNeeded()
+            let x = pad + CGFloat(column) * (pad + contentSize.width)
+            // Translucent unified Liquid Glass sheet (24pt rounded, zero outer gray bezel)
+            let sheetRect = CGRect(x: x, y: pad, width: contentSize.width, height: contentSize.height)
+            ctx.saveGState()
+            ctx.addPath(CGPath(roundedRect: sheetRect, cornerWidth: 24, cornerHeight: 24, transform: nil))
+            ctx.clip()
 
-        let glassColors: [CGColor] = isDark
-            ? [NSColor(hex: 0x131519, alpha: 0.90).cgColor, NSColor(hex: 0x0C0D10, alpha: 0.94).cgColor]
-            : [NSColor(hex: 0xF7F7F9, alpha: 0.86).cgColor, NSColor(hex: 0xECEEF2, alpha: 0.90).cgColor]
-        if let glassGrad = CGGradient(colorsSpace: cs, colors: glassColors as CFArray, locations: [0, 1]) {
-            ctx.drawLinearGradient(
-                glassGrad,
-                start: CGPoint(x: sheetRect.minX, y: sheetRect.maxY),
-                end: CGPoint(x: sheetRect.maxX, y: sheetRect.minY),
-                options: []
-            )
+            let glassColors: [CGColor] = isDark
+                ? [NSColor(hex: 0x131519, alpha: 0.90).cgColor, NSColor(hex: 0x0C0D10, alpha: 0.94).cgColor]
+                : [NSColor(hex: 0xF7F7F9, alpha: 0.86).cgColor, NSColor(hex: 0xECEEF2, alpha: 0.90).cgColor]
+            if let glassGrad = CGGradient(colorsSpace: cs, colors: glassColors as CFArray, locations: [0, 1]) {
+                ctx.drawLinearGradient(
+                    glassGrad,
+                    start: CGPoint(x: sheetRect.minX, y: sheetRect.maxY),
+                    end: CGPoint(x: sheetRect.maxX, y: sheetRect.minY),
+                    options: []
+                )
+            }
+
+            // Paint the exact CPURenderedView tree in flipped coordinates directly onto the sheet!
+            ctx.saveGState()
+            ctx.translateBy(x: sheetRect.minX, y: sheetRect.maxY)
+            ctx.scaleBy(x: 1.0, y: -1.0)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+            if showOnboarding {
+                root.onboardingView.compositeTree(into: ctx)
+            } else if showSettings {
+                root.settingsView.compositeTree(into: ctx)
+            } else {
+                root.dashboardView.compositeTree(into: ctx)
+            }
+            NSGraphicsContext.restoreGraphicsState()
+            ctx.restoreGState()
+
+            ctx.restoreGState()
         }
-
-        // Paint the exact CPURenderedView tree in flipped coordinates directly onto the sheet!
-        ctx.saveGState()
-        ctx.translateBy(x: sheetRect.minX, y: sheetRect.maxY)
-        ctx.scaleBy(x: 1.0, y: -1.0)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
-        if showOnboarding {
-            root.onboardingView.compositeTree(into: ctx)
-        } else if showSettings {
-            root.settingsView.compositeTree(into: ctx)
-        } else {
-            root.dashboardView.compositeTree(into: ctx)
-        }
-        NSGraphicsContext.restoreGraphicsState()
-        ctx.restoreGState()
-
-        ctx.restoreGState()
         NSGraphicsContext.restoreGraphicsState()
 
         if let png = outRep.representation(using: .png, properties: [:]) {

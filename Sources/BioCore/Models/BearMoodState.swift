@@ -3,6 +3,7 @@ import Foundation
 /// Active panel inspection section shared between the engine, status bar hit zones, and UI.
 public enum InspectSection: String, CaseIterable, Identifiable, Sendable {
     case overview
+    case device
     case processes
     case details
 
@@ -11,6 +12,7 @@ public enum InspectSection: String, CaseIterable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .overview: return "Hardware"
+        case .device: return "Device"
         case .processes: return "Processes"
         case .details: return "60s History"
         }

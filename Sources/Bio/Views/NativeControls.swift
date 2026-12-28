@@ -367,6 +367,8 @@ final class CapsuleSwitchView: FirstClickControlView {
 final class SlidingTabBarView: CPURenderedView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+    private static let titleWidths = InspectSection.allCases.map { CGFloat($0.title.count) * 5.5 }
+
     var selectedSection: InspectSection = .overview {
         didSet {
             if selectedSection != oldValue {
@@ -411,9 +413,11 @@ final class SlidingTabBarView: CPURenderedView {
         let gap: CGFloat = 2.5
         let count = InspectSection.allCases.count
         let innerW = bounds.width - inset * 2 - gap * CGFloat(count - 1)
-        let segW = innerW / CGFloat(count)
-        let x = inset + CGFloat(index) * (segW + gap)
-        return CGRect(x: x, y: inset, width: segW, height: bounds.height - inset * 2)
+        // Share the spare width equally after reserving the monospace title of each tab.
+        let widths = Self.titleWidths
+        let padding = (innerW - widths.reduce(0, +)) / CGFloat(count)
+        let x = inset + widths.prefix(index).reduce(0, +) + CGFloat(index) * (padding + gap)
+        return CGRect(x: x, y: inset, width: widths[index] + padding, height: bounds.height - inset * 2)
     }
 
     private func index(at point: CGPoint) -> Int? {
@@ -458,7 +462,7 @@ final class SlidingTabBarView: CPURenderedView {
                 HUDChartDrawer.fillCapsule(ctx, rect: r, color: c.hoverFill)
             }
 
-            let font = HUDFontCache.mono(size: 9.8, weight: isSel ? .bold : .medium)
+            let font = HUDFontCache.mono(size: 9.15, weight: isSel ? .bold : .medium)
             let txtSize = HUDChartDrawer.measureText(tab.title, font: font)
             if isSel {
                 let dotD: CGFloat = 4.5

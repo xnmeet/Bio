@@ -250,12 +250,9 @@ enum HUDChartDrawer {
 
     // MARK: - 4. Progressive 28-Dot Memory Ring (Solid Ink 0–75% → Signal Red >75% High-Load Zone → Dim Free Track)
 
-    static func drawDottedMemoryRing(
+    static func drawDottedUsageRing(
         in ctx: CGContext,
         rect: CGRect,
-        appFrac: Double,
-        wiredFrac: Double,
-        compFrac: Double,
         totalPercent: Double,
         colors: HUDResolvedColors
     ) {

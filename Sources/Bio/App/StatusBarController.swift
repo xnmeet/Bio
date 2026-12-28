@@ -617,8 +617,36 @@ final class StatusBarController: NSObject {
         checkHit(root.dashboardView.whisperButton, name: "whisperCapsule")
         checkHit(root.dashboardView.pinButton, name: "pinButton")
         checkHit(root.dashboardView.settingsButton, name: "settingsButton")
+        // Exercise the same hit regions and callbacks that real tab clicks use.
+        let tabs = dashboard.detailDeck.tabBar
+        func clickTab(x: CGFloat, expecting section: InspectSection) {
+            hitChecks += 1
+            let position = tabs.convert(NSPoint(x: x, y: tabs.bounds.midY), to: nil)
+            guard let event = NSEvent.mouseEvent(
+                with: .leftMouseDown, location: position, modifierFlags: [], timestamp: 0,
+                windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+            ) else { return }
+            tabs.mouseDown(with: event)
+            if tabs.selectedSection == section && currentSection == section {
+                hitPassed += 1
+            } else { print("  [FAIL] tab selection: \(section.title)") }
+        }
+        clickTab(x: 95, expecting: .device)
+        pump(0.15)
+        checkHit(dashboard.detailDeck.tabBar, name: "deviceTabBar")
+        let devicesStart = Date()
+        let devicesCPU = cpuSeconds()
+        pump(6.1) // Include two full device refreshes.
+        let devicesPct = (cpuSeconds() - devicesCPU) / max(0.01, Date().timeIntervalSince(devicesStart)) * 100
+        clickTab(x: 32, expecting: .overview)
+        checkHit(dashboard.detailDeck.ipCopyButton, name: "backToHardware")
+        let hardwareStart = Date()
+        let hardwareCPU = cpuSeconds()
+        pump(5.5)
+        let hardwarePct = (cpuSeconds() - hardwareCPU) / max(0.01, Date().timeIntervalSince(hardwareStart)) * 100
 
-        root.setSection(.processes, notify: true)
+        clickTab(x: 239, expecting: .details)
+        clickTab(x: 159, expecting: .processes)
         pump(0.05)
         checkHit(root.dashboardView.detailDeck.cpuSortButton, name: "procSortCPU")
         checkHit(root.dashboardView.detailDeck.ramSortButton, name: "procSortRAM")
@@ -642,7 +670,7 @@ final class StatusBarController: NSObject {
         checkHit(root.settingsView.quitButton, name: "quitAppButton")
 
         // 4. 50 rapid transitions (tabs, settings, dark/light/system, theme presets) — assert 0.0pt frame drift!
-        let sections: [InspectSection] = [.overview, .processes, .details]
+        let sections = InspectSection.allCases
         let modes: [AppearanceMode] = [.dark, .light, .system]
         let themes: [HUDThemePreset] = [.pureGlass, .silverTitanium, .obsidianSmoke]
 
@@ -688,6 +716,8 @@ final class StatusBarController: NSObject {
 
         print(String(format: "Cold Launch       : phys_footprint=%.1f MB", coldMemMB))
         print(String(format: "OPEN (Processes)  : wall=%.2fs cpu=%.4fs avgCPU=%.2f%% | phys_footprint=%.1f MB", openWall, openCpu, openPct, openMemMB))
+        print(String(format: "OPEN (Hardware)   : avgCPU=%.2f%%", hardwarePct))
+        print(String(format: "OPEN (Device)     : avgCPU=%.2f%%", devicesPct))
         print(String(format: "Hit-Test Coverage : %d/%d controls passed (acceptsFirstMouse=true)", hitPassed, hitChecks))
         print(String(format: "50-Switch Stress  : %.2fs elapsed | max frame/topY drift = %.2f pt", stressElapsed, maxDriftPt))
         print(String(format: "CLOSED (Idle)     : wall=%.2fs cpu=%.4fs avgCPU=%.2f%% | post-stress phys=%.1f MB", idleWall, idleCpu, idlePct, postStressMemMB))
@@ -696,6 +726,7 @@ final class StatusBarController: NSObject {
         let allPass = trackingOK && (hitPassed == hitChecks)
             && (maxDriftPt < 0.01)
             && (openPct < 1.0)
+            && (devicesPct < 1.0)
             && (idlePct < 0.35)
         print("STRESS TEST RESULT: \(allPass ? "PASS" : "FAIL")")
         return allPass

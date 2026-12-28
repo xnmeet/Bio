@@ -22,6 +22,8 @@ let package = Package(
             dependencies: [],
             linkerSettings: [
                 .linkedFramework("IOKit"),
+                .linkedFramework("DiskArbitration"),
+                .linkedFramework("CoreAudio"),
                 .linkedFramework("ServiceManagement")
             ]
         ),

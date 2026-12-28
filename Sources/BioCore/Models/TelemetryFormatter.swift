@@ -44,6 +44,13 @@ public enum TelemetryFormatter {
         }
     }
 
+    /// Avoid showing a 999.995 GB APFS container as “1000 GB”.
+    public static func formatDriveCapacity(_ bytes: UInt64) -> String {
+        guard bytes >= 999_500_000_000 else { return formatStorageBytes(bytes, decimals: 0) }
+        let tera = Double(bytes) / 1e12
+        return tera.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(0...2))) + " TB"
+    }
+
     /// Formats throughput speed (network or disk I/O), e.g., "12.4 MB/s" or "420 KB/s".
     public static func formatSpeed(_ bytesPerSecond: Double) -> String {
         let clamped = max(0, bytesPerSecond)

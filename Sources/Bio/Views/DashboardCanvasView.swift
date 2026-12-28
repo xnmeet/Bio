@@ -123,14 +123,10 @@ final class NothingMemoryRingCardView: FirstClickControlView {
         let bg = isPressed ? c.hoverFill : c.tileFill
         HUDChartDrawer.fillNothingTile(ctx, rect: bounds, radius: 18, colors: c, fillOverride: bg)
 
-        let total = max(1.0, Double(memory.totalBytes))
         let ringRect = CGRect(x: 8.0, y: (bounds.height - 54.0) * 0.5, width: 54.0, height: 54.0)
-        HUDChartDrawer.drawDottedMemoryRing(
+        HUDChartDrawer.drawDottedUsageRing(
             in: ctx,
             rect: ringRect,
-            appFrac: Double(memory.appBytes) / total,
-            wiredFrac: Double(memory.wiredBytes) / total,
-            compFrac: Double(memory.compressedBytes) / total,
             totalPercent: memory.usagePercent,
             colors: c
         )
@@ -240,7 +236,7 @@ final class NothingCoresEqualizerCardView: FirstClickControlView {
     }
 }
 
-// MARK: - 3. Nothing 3-Mode Telemetry Deck (Embedded Pill Bar + IO LED / Top 4 / Interactive 60s Scrub Wave)
+// MARK: - 3. Nothing 4-Mode Telemetry Deck (Embedded Pill Bar + IO LED / Top 4 / Interactive 60s Scrub Wave)
 
 final class NothingDetailDeckView: CPURenderedView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -252,6 +248,8 @@ final class NothingDetailDeckView: CPURenderedView {
     let cpuSortButton = TactilePillButton()
     let ramSortButton = TactilePillButton()
     let ipCopyButton = FirstClickControlView()
+    var maskIPForPreview = false
+    let devices = DeviceDeckView(frame: CGRect(x: 0, y: 35, width: 300, height: 102))
 
     private var section: InspectSection = .overview {
         didSet {
@@ -324,6 +322,7 @@ final class NothingDetailDeckView: CPURenderedView {
             }
         }
 
+        addSubview(devices)
         addSubview(tabBar)
         addSubview(cpuSortButton)
         addSubview(ramSortButton)
@@ -337,7 +336,7 @@ final class NothingDetailDeckView: CPURenderedView {
         tabBar.frame = CGRect(x: 10, y: 9, width: bounds.width - 20, height: 25)
         cpuSortButton.frame = CGRect(x: bounds.width - 78, y: 39.5, width: 32, height: 16.5)
         ramSortButton.frame = CGRect(x: bounds.width - 44, y: 39.5, width: 33, height: 16.5)
-        ipCopyButton.frame = CGRect(x: 10, y: 92, width: 132, height: 22)
+        ipCopyButton.frame = CGRect(x: 10, y: 108, width: 132, height: 22)
     }
 
     override func updateTrackingAreas() {
@@ -388,7 +387,9 @@ final class NothingDetailDeckView: CPURenderedView {
         switch section {
         case .overview:
             let s = frameData.snapshot
-            sig = "ov|\(colors.styleSignature)|\(frameData.sampleCount % 2)|\(Int(s.gpu.deviceUtilization))|\(s.gpu.inUseMemoryBytes / 10_000_000)|\(Int(s.disk.usagePercent))|\(s.disk.availableBytes / 100_000_000)|\(s.network.ipAddress)|\(Int(s.network.downloadBytesPerSec / 512))|\(Int(s.network.uploadBytesPerSec / 512))|\(copiedIP)"
+            sig = "ov|\(colors.styleSignature)|\(frameData.sampleCount % 2)|\(Int(s.gpu.deviceUtilization))|\(s.gpu.inUseMemoryBytes / 10_000_000)|\(s.network.ipAddress)|\(Int(s.network.downloadBytesPerSec / 512))|\(Int(s.network.uploadBytesPerSec / 512))|\(copiedIP)"
+        case .device:
+            sig = "dev|\(colors.styleSignature)"
         case .processes:
             let list = sortByMemory ? frameData.processes.topByMemory.prefix(4) : frameData.processes.topByCPU.prefix(4)
             let procSig = list.map { "\($0.pid):\(Int($0.cpuPercent * 10)):\($0.memoryBytes / 1_048_576)" }.joined(separator: ",")
@@ -424,6 +425,7 @@ final class NothingDetailDeckView: CPURenderedView {
         cpuSortButton.isHidden = !isProcs
         ramSortButton.isHidden = !isProcs
         ipCopyButton.isHidden = (section != .overview)
+        devices.update(section: section, colors: c)
 
         cpuSortButton.colors = c
         cpuSortButton.accentTint = c.signal
@@ -503,6 +505,8 @@ final class NothingDetailDeckView: CPURenderedView {
         switch section {
         case .overview:
             renderIOHardware(ctx: ctx, c: c)
+        case .device:
+            break // The device subview only redraws when the peripheral list changes.
         case .processes:
             renderTopProcesses(ctx: ctx, c: c)
         case .details:
@@ -510,7 +514,7 @@ final class NothingDetailDeckView: CPURenderedView {
         }
     }
 
-    // MARK: Tab 1 — Hardware (GPU LED Bar + SSD Dotted Bar + Dual-LED Network Console)
+    // MARK: Hardware — GPU and network flank the independently refreshed drive gauges.
 
     private func renderIOHardware(ctx: CGContext, c: HUDResolvedColors) {
         let snap = frameData.snapshot
@@ -519,61 +523,40 @@ final class NothingDetailDeckView: CPURenderedView {
         let valFont = HUDFontCache.mono(size: 10.0, weight: .bold)
         let subFont = HUDFontCache.mono(size: 8.8, weight: .medium)
 
-        // Row 1: GPU Segmented LED Bar
-        HUDChartDrawer.drawText("GPU", at: CGPoint(x: padX, y: 43.0), font: lblFont, color: c.primaryInk)
+        let inset: CGFloat = devices.hasDrivePages ? 16 : 0
+        HUDChartDrawer.drawText("GPU", at: CGPoint(x: padX, y: 40.5), font: lblFont, color: c.primaryInk)
         HUDChartDrawer.drawSegmentedLEDBar(
-            in: ctx,
-            rect: CGRect(x: padX + 31, y: 46.5, width: 180, height: 5.5),
-            fraction: snap.gpu.deviceUtilization / 100.0,
-            segments: 14,
-            highlightHotTail: true,
-            activeColor: c.primaryInk,
-            colors: c
+            in: ctx, rect: CGRect(x: 38, y: 44, width: 77 - inset, height: 5.5),
+            fraction: snap.gpu.deviceUtilization / 100.0, segments: 9, highlightHotTail: true,
+            activeColor: c.primaryInk, colors: c
         )
-        let gpuPctStr = TelemetryFormatter.formatPercent(snap.gpu.deviceUtilization)
         HUDChartDrawer.drawText(
-            gpuPctStr,
-            at: CGPoint(x: bounds.width - padX - 42, y: 42.5),
-            font: valFont,
+            TelemetryFormatter.formatPercent(snap.gpu.deviceUtilization),
+            at: CGPoint(x: 119 - inset, y: 40.5), font: valFont,
             color: snap.gpu.deviceUtilization >= 78 ? c.signal : c.primaryInk,
-            maxWidth: 42,
-            alignment: .right
+            maxWidth: 29, alignment: .right
         )
+        let vram = TelemetryFormatter.formatMemoryBytes(snap.gpu.inUseMemoryBytes, decimals: 1)
+        HUDChartDrawer.drawText("VRAM \(vram)", at: CGPoint(x: 158 - inset, y: 41.5), font: subFont,
+                                color: c.secondaryInk, maxWidth: 67)
+        if !devices.hasDrivePages {
+            let uptime = TelemetryFormatter.formatUptime(snap.power.uptimeSeconds)
+            HUDChartDrawer.drawText("UP \(uptime)", at: CGPoint(x: 225, y: 41.5),
+                                    font: HUDFontCache.mono(size: 8.1, weight: .medium),
+                                    color: c.secondaryInk, maxWidth: 64, alignment: .right)
+        }
+        for y: CGFloat in [57.5, 107.5] {
+            HUDChartDrawer.drawDashedDivider(ctx, y: y, minX: padX, maxX: bounds.width - padX, color: c.divider)
+        }
 
-        // Row 2: SSD Segmented Dotted Track
-        HUDChartDrawer.drawText("SSD", at: CGPoint(x: padX, y: 64.5), font: lblFont, color: c.primaryInk)
-        HUDChartDrawer.drawSegmentedLEDBar(
-            in: ctx,
-            rect: CGRect(x: padX + 31, y: 68.0, width: 180, height: 5.5),
-            fraction: snap.disk.usagePercent / 100.0,
-            segments: 14,
-            highlightHotTail: true,
-            activeColor: c.dotMid,
-            colors: c
-        )
-        let ssdFree = TelemetryFormatter.formatStorageBytes(snap.disk.availableBytes, decimals: 0)
-            .replacingOccurrences(of: " GB", with: "G")
-        HUDChartDrawer.drawText(
-            "\(ssdFree) free",
-            at: CGPoint(x: bounds.width - padX - 61, y: 64.5),
-            font: HUDFontCache.mono(size: 9.2, weight: .semibold),
-            color: c.secondaryInk,
-            maxWidth: 61,
-            alignment: .right
-        )
-
-        // Architectural Dashed Divider
-        HUDChartDrawer.drawDashedDivider(ctx, y: 86.5, minX: padX, maxX: bounds.width - padX, color: c.divider)
-
-        // Row 3: Dual-LED Hardware Network Console
         let iface = snap.network.primaryInterface.uppercased()
         let ifaceW = HUDChartDrawer.measureText(iface, font: lblFont).width
-        HUDChartDrawer.drawText(iface, at: CGPoint(x: padX, y: 94.5), font: lblFont, color: c.primaryInk)
+        HUDChartDrawer.drawText(iface, at: CGPoint(x: padX, y: 113.5), font: lblFont, color: c.primaryInk)
 
-        let ipStr = copiedIP ? "✓ COPIED" : snap.network.ipAddress
+        let ipStr = maskIPForPreview ? "•••.•••.•••.•••" : (copiedIP ? "✓ COPIED" : snap.network.ipAddress)
         HUDChartDrawer.drawText(
             ipStr,
-            at: CGPoint(x: padX + ifaceW + 6, y: 95.0),
+            at: CGPoint(x: padX + ifaceW + 6, y: 114.0),
             font: subFont,
             color: copiedIP ? c.signal : c.secondaryInk,
             maxWidth: 102
@@ -587,22 +570,16 @@ final class NothingDetailDeckView: CPURenderedView {
 
         let upX = bounds.width - padX - upW
         let txActive = snap.network.uploadBytesPerSec > 1024 && (frameData.sampleCount % 2 == 0)
-        HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: upX - 5.5, y: 100.5), radius: 2.3, color: txActive ? c.signal : c.signal.withAlphaComponent(0.35))
-        HUDChartDrawer.drawText(upStr, at: CGPoint(x: upX, y: 94.8), font: HUDFontCache.mono(size: 9.5, weight: .semibold), color: c.secondaryInk)
+        HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: upX - 5.5, y: 119.5), radius: 2.3, color: txActive ? c.signal : c.signal.withAlphaComponent(0.35))
+        HUDChartDrawer.drawText(upStr, at: CGPoint(x: upX, y: 113.8), font: HUDFontCache.mono(size: 9.5, weight: .semibold), color: c.secondaryInk)
 
         let downX = upX - 15.0 - downW
         let rxActive = snap.network.downloadBytesPerSec > 1024
-        HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: downX - 5.5, y: 100.5), radius: 2.3, color: rxActive ? c.primaryInk : c.dotMid)
-        HUDChartDrawer.drawText(downStr, at: CGPoint(x: downX, y: 94.2), font: valFont, color: c.primaryInk)
-
-        // Micro VRAM + Uptime Telemetry Footnote
-        let vram = TelemetryFormatter.formatMemoryBytes(snap.gpu.inUseMemoryBytes, decimals: 1)
-        let up = TelemetryFormatter.formatUptime(snap.power.uptimeSeconds)
-        HUDChartDrawer.drawText("VRAM \(vram)", at: CGPoint(x: padX, y: 115.5), font: HUDFontCache.mono(size: 8.4, weight: .medium), color: c.tertiaryInk)
-        HUDChartDrawer.drawText("UP \(up)", at: CGPoint(x: bounds.width - padX - 80, y: 115.5), font: HUDFontCache.mono(size: 8.4, weight: .medium), color: c.tertiaryInk, maxWidth: 80, alignment: .right)
+        HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: downX - 5.5, y: 119.5), radius: 2.3, color: rxActive ? c.primaryInk : c.dotMid)
+        HUDChartDrawer.drawText(downStr, at: CGPoint(x: downX, y: 113.2), font: valFont, color: c.primaryInk)
     }
 
-    // MARK: Tab 2 — TOP 4 Processes (Monospace + 8-Dot LED Meter + Red Signal Dot on High-CPU)
+    // MARK: Processes — TOP 4 Processes (Monospace + 8-Dot LED Meter + Red Signal Dot on High-CPU)
 
     private func renderTopProcesses(ctx: CGContext, c: HUDResolvedColors) {
         let padX: CGFloat = 11.0
@@ -695,7 +672,7 @@ final class NothingDetailDeckView: CPURenderedView {
         }
     }
 
-    // MARK: Tab 3 — Interactive Scrubbable 60s Waveform + Compact Memory Breakdown
+    // MARK: History — Interactive Scrubbable 60s Waveform + Compact Memory Breakdown
 
     private func renderWaveformScrub(ctx: CGContext, c: HUDResolvedColors) {
         let snap = frameData.snapshot
@@ -893,6 +870,7 @@ final class DashboardCanvasView: CPURenderedView {
 
     func setInteractiveActive(_ active: Bool) {
         kumaMedallion.setInteractiveActive(active)
+        detailDeck.devices.setActive(active)
     }
 
     func selectSection(_ section: InspectSection, notify: Bool = true) {

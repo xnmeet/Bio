@@ -30,6 +30,7 @@ extension InspectSection {
     var glyphKind: C1GlyphKind {
         switch self {
         case .overview: return .overview
+        case .device: return .ssd
         case .processes: return .processes
         case .details: return .details
         }

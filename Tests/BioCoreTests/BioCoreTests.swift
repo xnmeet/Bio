@@ -6,7 +6,7 @@ import Testing
 struct BioCoreTests {
     @Test("Dashboard and menu labels use English independently of system language")
     func englishInterfaceLabels() {
-        #expect(InspectSection.allCases.map(\.title) == ["Hardware", "Processes", "60s History"])
+        #expect(InspectSection.allCases.map(\.title) == ["Hardware", "Device", "Processes", "60s History"])
         #expect(AppearanceMode.allCases.map(\.displayName) == ["System", "Light", "Dark"])
         #expect(StatusBarStyle.allCases.map(\.displayName) == ["Sparkline", "Kuma", "Digits", "Two Lines"])
         #expect(HUDThemePreset.allCases.map(\.displayName) == ["Signal Red", "Cobalt Blue", "Pure White"])
