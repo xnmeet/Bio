@@ -1,5 +1,4 @@
 import AppKit
-import CoreText
 import BioCore
 
 /// Authentic Nothing OS 3.0 × Liquid Glass monochrome palette with surgical signal accents.
@@ -121,53 +120,33 @@ extension NSColor {
     }
 }
 
-/// Cached SF Pro / SF Mono tabular font lookup (zero per-frame descriptor allocations).
+/// The system UI fonts use proportional letters, tabular digits or full monospace.
 @MainActor
 enum HUDFontCache {
+    private enum Face { case sans, tabular, mono }
     private struct Key: Hashable {
-        let sizeTenths: Int
-        let weightRaw: Int
-        let style: Int // 0 = rounded, 1 = mono, 2 = sans
-        let tabular: Bool
+        let face: Face
+        let size: CGFloat
+        let weight: CGFloat
     }
 
     private static var cache: [Key: NSFont] = [:]
 
-    static func rounded(size: CGFloat, weight: NSFont.Weight = .regular, tabular: Bool = false) -> NSFont {
-        fetch(size: size, weight: weight, style: 0, tabular: tabular)
+    static func sans(size: CGFloat, weight: NSFont.Weight = .regular, tabular: Bool = false) -> NSFont {
+        fetch(tabular ? .tabular : .sans, size, weight)
     }
 
     static func mono(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
-        fetch(size: size, weight: weight, style: 1, tabular: true)
+        fetch(.mono, size, weight)
     }
 
-    private static func fetch(size: CGFloat, weight: NSFont.Weight, style: Int, tabular: Bool) -> NSFont {
-        let key = Key(
-            sizeTenths: Int((size * 10).rounded()),
-            weightRaw: Int((weight.rawValue * 1000).rounded()),
-            style: style,
-            tabular: tabular
-        )
-        if let hit = cache[key] {
-            return hit
-        }
-        let font: NSFont
-        if style == 1 {
-            font = NSFont.monospacedSystemFont(ofSize: size, weight: weight)
-        } else {
-            let base = NSFont.systemFont(ofSize: size, weight: weight)
-            var desc = base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor
-            if tabular {
-                desc = desc.addingAttributes([
-                    .featureSettings: [
-                        [
-                            NSFontDescriptor.FeatureKey.typeIdentifier: kNumberSpacingType,
-                            NSFontDescriptor.FeatureKey.selectorIdentifier: kMonospacedNumbersSelector
-                        ]
-                    ]
-                ])
-            }
-            font = NSFont(descriptor: desc, size: size) ?? base
+    private static func fetch(_ face: Face, _ size: CGFloat, _ weight: NSFont.Weight) -> NSFont {
+        let key = Key(face: face, size: size, weight: weight.rawValue)
+        if let font = cache[key] { return font }
+        let font: NSFont = switch face {
+        case .sans: .systemFont(ofSize: size, weight: weight)
+        case .tabular: .monospacedDigitSystemFont(ofSize: size, weight: weight)
+        case .mono: .monospacedSystemFont(ofSize: size, weight: weight)
         }
         cache[key] = font
         return font

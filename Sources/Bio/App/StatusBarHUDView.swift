@@ -1,5 +1,4 @@
 import AppKit
-import CoreText
 import BioCore
 
 struct StatusBarHitZone: Sendable {
@@ -13,12 +12,11 @@ struct StatusBarRenderResult {
     let hitZones: [StatusBarHitZone]
 }
 
-/// Renders strictly monochrome, hairline-precision menu bar telemetry with SF Pro Rounded tabular digits
+/// Renders strictly monochrome, hairline-precision menu bar telemetry with SF Pro tabular digits
 /// and an optional minimalist live-mood polar bear silhouette.
 @MainActor
 final class StatusBarHUDRenderer {
     private let barHeight: CGFloat = 22.0
-    private var fontCache: [String: NSFont] = [:]
     private var lastSignature: String?
     private var lastResult: StatusBarRenderResult?
 
@@ -280,7 +278,7 @@ final class StatusBarHUDRenderer {
         let showCPU = settings.showCPUInStatusBar || (!settings.showMemoryInStatusBar && !settings.showGPUInStatusBar && !settings.showNetworkInStatusBar)
 
         if showCPU {
-            drawRoundedText(
+            drawTabularText(
                 String(format: "%.0f%%", min(100, snapshot.cpu.totalUsage)),
                 at: CGPoint(x: x, y: 4.5),
                 size: 11.2,
@@ -292,7 +290,7 @@ final class StatusBarHUDRenderer {
 
         if settings.showMemoryInStatusBar {
             drawHairlineSeparator(atX: x - 3.5, ink: ink, ctx: ctx)
-            drawRoundedText(
+            drawTabularText(
                 String(format: "%.0f%%", min(100, snapshot.memory.usagePercent)),
                 at: CGPoint(x: x + 3.0, y: 4.5),
                 size: 11.2,
@@ -304,7 +302,7 @@ final class StatusBarHUDRenderer {
 
         if settings.showGPUInStatusBar && snapshot.gpu.isAvailable {
             drawHairlineSeparator(atX: x - 3.5, ink: ink, ctx: ctx)
-            drawRoundedText(
+            drawTabularText(
                 String(format: "%.0f%%", min(100, snapshot.gpu.deviceUtilization)),
                 at: CGPoint(x: x + 3.0, y: 4.5),
                 size: 11.0,
@@ -337,7 +335,7 @@ final class StatusBarHUDRenderer {
         var drawnPrevious = false
 
         if showCPU {
-            drawRoundedText(
+            drawTabularText(
                 String(format: "%.0f%%", min(100, snapshot.cpu.totalUsage)),
                 at: CGPoint(x: x, y: 4.5),
                 size: 11.4,
@@ -353,7 +351,7 @@ final class StatusBarHUDRenderer {
                 drawHairlineSeparator(atX: x - 3.0, ink: ink, ctx: ctx)
                 x += 5
             }
-            drawRoundedText(
+            drawTabularText(
                 String(format: "%.0f%%", min(100, snapshot.memory.usagePercent)),
                 at: CGPoint(x: x, y: 4.5),
                 size: 11.4,
@@ -369,7 +367,7 @@ final class StatusBarHUDRenderer {
                 drawHairlineSeparator(atX: x - 3.0, ink: ink, ctx: ctx)
                 x += 5
             }
-            drawRoundedText(
+            drawTabularText(
                 String(format: "%.0f%%", min(100, snapshot.gpu.deviceUtilization)),
                 at: CGPoint(x: x, y: 4.5),
                 size: 11.0,
@@ -400,8 +398,8 @@ final class StatusBarHUDRenderer {
         let showCPU = settings.showCPUInStatusBar || !settings.showMemoryInStatusBar
 
         if showCPU || settings.showMemoryInStatusBar {
-            drawRoundedText("CPU", at: CGPoint(x: x, y: 11.4), size: 7.2, weight: .medium, color: ink.withAlphaComponent(0.50))
-            drawRoundedText(
+            drawTabularText("CPU", at: CGPoint(x: x, y: 11.4), size: 7.2, weight: .medium, color: ink.withAlphaComponent(0.50))
+            drawTabularText(
                 String(format: "%2.0f%%", min(100, snapshot.cpu.totalUsage)),
                 at: CGPoint(x: x + 20.5, y: 11.1),
                 size: 8.6,
@@ -409,8 +407,8 @@ final class StatusBarHUDRenderer {
                 color: ink.withAlphaComponent(0.94)
             )
 
-            drawRoundedText("RAM", at: CGPoint(x: x, y: 2.0), size: 7.2, weight: .medium, color: ink.withAlphaComponent(0.50))
-            drawRoundedText(
+            drawTabularText("RAM", at: CGPoint(x: x, y: 2.0), size: 7.2, weight: .medium, color: ink.withAlphaComponent(0.50))
+            drawTabularText(
                 String(format: "%2.0f%%", min(100, snapshot.memory.usagePercent)),
                 at: CGPoint(x: x + 20.5, y: 1.7),
                 size: 8.6,
@@ -421,8 +419,8 @@ final class StatusBarHUDRenderer {
         }
 
         if settings.showGPUInStatusBar && snapshot.gpu.isAvailable {
-            drawRoundedText("GPU", at: CGPoint(x: x, y: 11.4), size: 7.2, weight: .medium, color: ink.withAlphaComponent(0.50))
-            drawRoundedText(
+            drawTabularText("GPU", at: CGPoint(x: x, y: 11.4), size: 7.2, weight: .medium, color: ink.withAlphaComponent(0.50))
+            drawTabularText(
                 String(format: "%2.0f%%", min(100, snapshot.gpu.deviceUtilization)),
                 at: CGPoint(x: x, y: 2.0),
                 size: 8.6,
@@ -639,31 +637,11 @@ final class StatusBarHUDRenderer {
     }
 
     private func drawNetStack(x: CGFloat, down: Double, up: Double, ink: NSColor) {
-        drawRoundedText("↓ \(TelemetryFormatter.formatCompactSpeed(down))", at: CGPoint(x: x, y: 11.2), size: 8.0, weight: .medium, color: ink.withAlphaComponent(0.88))
-        drawRoundedText("↑ \(TelemetryFormatter.formatCompactSpeed(up))", at: CGPoint(x: x, y: 2.0), size: 8.0, weight: .regular, color: ink.withAlphaComponent(0.55))
+        drawTabularText("↓ \(TelemetryFormatter.formatCompactSpeed(down))", at: CGPoint(x: x, y: 11.2), size: 8.0, weight: .medium, color: ink.withAlphaComponent(0.88))
+        drawTabularText("↑ \(TelemetryFormatter.formatCompactSpeed(up))", at: CGPoint(x: x, y: 2.0), size: 8.0, weight: .regular, color: ink.withAlphaComponent(0.55))
     }
 
-    private func roundedTabularFont(size: CGFloat, weight: NSFont.Weight) -> NSFont {
-        let key = "\(size)_\(weight.rawValue)"
-        if let cached = fontCache[key] {
-            return cached
-        }
-        let base = NSFont.systemFont(ofSize: size, weight: weight)
-        let rounded = base.fontDescriptor.withDesign(.rounded) ?? base.fontDescriptor
-        let tabular = rounded.addingAttributes([
-            .featureSettings: [
-                [
-                    NSFontDescriptor.FeatureKey.typeIdentifier: kNumberSpacingType,
-                    NSFontDescriptor.FeatureKey.selectorIdentifier: kMonospacedNumbersSelector
-                ]
-            ]
-        ])
-        let font = NSFont(descriptor: tabular, size: size) ?? base
-        fontCache[key] = font
-        return font
-    }
-
-    private func drawRoundedText(
+    private func drawTabularText(
         _ string: String,
         at point: CGPoint,
         size: CGFloat,
@@ -671,7 +649,7 @@ final class StatusBarHUDRenderer {
         color: NSColor
     ) {
         let attrs: [NSAttributedString.Key: Any] = [
-            .font: roundedTabularFont(size: size, weight: weight),
+            .font: HUDFontCache.sans(size: size, weight: weight, tabular: true),
             .foregroundColor: color
         ]
         (string as NSString).draw(at: point, withAttributes: attrs)

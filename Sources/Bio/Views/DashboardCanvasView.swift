@@ -47,7 +47,7 @@ final class NothingCPUHeroCardView: FirstClickControlView {
             .replacingOccurrences(of: "Apple ", with: "")
             .trimmingCharacters(in: .whitespaces)
             .uppercased()
-        let hdrFont = HUDFontCache.mono(size: 8.8, weight: .bold)
+        let hdrFont = HUDFontCache.mono(size: 8.8, weight: .semibold)
         HUDChartDrawer.drawText("BIO · \(chip) // \(mood.hardwareCode)", at: CGPoint(x: padX + 9.5, y: 10.0), font: hdrFont, color: c.secondaryInk, maxWidth: 124)
 
         let coreStr = "\(cpu.logicalCores)C"
@@ -132,19 +132,19 @@ final class NothingMemoryRingCardView: FirstClickControlView {
         )
 
         let rightX: CGFloat = 67.0
-        let hdrFont = HUDFontCache.mono(size: 8.2, weight: .bold)
+        let hdrFont = HUDFontCache.mono(size: 8.2, weight: .semibold)
         HUDChartDrawer.drawText("MEMORY", at: CGPoint(x: rightX, y: 12.5), font: hdrFont, color: c.tertiaryInk)
 
         let usedVal = String(format: "%.1f", Double(memory.usedBytes) / 1_073_741_824.0)
         let totVal = String(format: "/%.0fG", Double(memory.totalBytes) / 1_073_741_824.0)
-        let bigFont = HUDFontCache.mono(size: 13.0, weight: .bold)
+        let bigFont = HUDFontCache.mono(size: 13.0, weight: .semibold)
         let smallFont = HUDFontCache.mono(size: 8.5, weight: .medium)
         let usedW = HUDChartDrawer.measureText(usedVal, font: bigFont).width
         HUDChartDrawer.drawText(usedVal, at: CGPoint(x: rightX, y: 26.5), font: bigFont, color: c.primaryInk)
         HUDChartDrawer.drawText(totVal, at: CGPoint(x: rightX + usedW + 1.0, y: 30.2), font: smallFont, color: c.tertiaryInk)
 
         let freeG = String(format: "%.1fG free", Double(memory.freeBytes) / 1_073_741_824.0)
-        HUDChartDrawer.drawText(freeG, at: CGPoint(x: rightX, y: 47.0), font: HUDFontCache.rounded(size: 9.2, weight: .medium, tabular: true), color: c.secondaryInk)
+        HUDChartDrawer.drawText(freeG, at: CGPoint(x: rightX, y: 47.0), font: HUDFontCache.sans(size: 9.2, weight: .medium, tabular: true), color: c.secondaryInk)
     }
 }
 
@@ -181,7 +181,7 @@ final class NothingCoresEqualizerCardView: FirstClickControlView {
         HUDChartDrawer.fillNothingTile(ctx, rect: bounds, radius: 18, colors: c, fillOverride: bg)
 
         let padX: CGFloat = 9.5
-        let hdrFont = HUDFontCache.mono(size: 8.2, weight: .bold)
+        let hdrFont = HUDFontCache.mono(size: 8.2, weight: .semibold)
         HUDChartDrawer.drawText("CORES EQ", at: CGPoint(x: padX, y: 8.5), font: hdrFont, color: c.tertiaryInk)
 
         let pkText = "PEAK"
@@ -519,8 +519,8 @@ final class NothingDetailDeckView: CPURenderedView {
     private func renderIOHardware(ctx: CGContext, c: HUDResolvedColors) {
         let snap = frameData.snapshot
         let padX: CGFloat = 11.0
-        let lblFont = HUDFontCache.mono(size: 9.8, weight: .bold)
-        let valFont = HUDFontCache.mono(size: 10.0, weight: .bold)
+        let lblFont = HUDFontCache.mono(size: 9.8, weight: .semibold)
+        let valFont = HUDFontCache.mono(size: 10.0, weight: .semibold)
         let subFont = HUDFontCache.mono(size: 8.8, weight: .medium)
 
         let inset: CGFloat = devices.hasDrivePages ? 16 : 0
@@ -583,7 +583,7 @@ final class NothingDetailDeckView: CPURenderedView {
 
     private func renderTopProcesses(ctx: CGContext, c: HUDResolvedColors) {
         let padX: CGFloat = 11.0
-        HUDChartDrawer.drawText("TOP 4 // LIVE", at: CGPoint(x: padX, y: 42.5), font: HUDFontCache.mono(size: 8.4, weight: .bold), color: c.tertiaryInk)
+        HUDChartDrawer.drawText("TOP 4 // LIVE", at: CGPoint(x: padX, y: 42.5), font: HUDFontCache.mono(size: 8.4, weight: .semibold), color: c.tertiaryInk)
         HUDChartDrawer.fillCapsule(ctx, rect: CGRect(x: bounds.width - 80, y: 38.0, width: 70, height: 19.5), color: c.subtleFill)
 
         let items = topProcesses()
@@ -597,9 +597,9 @@ final class NothingDetailDeckView: CPURenderedView {
 
         let maxCPU = max(10.0, items.map(\.cpuPercent).max() ?? 100.0)
         let maxMem = max(1.0, Double(items.map(\.memoryBytes).max() ?? 1))
-        let nameFont = HUDFontCache.rounded(size: 10.2, weight: .medium)
-        let cpuFont = HUDFontCache.mono(size: 9.6, weight: sortByMemory ? .regular : .bold)
-        let ramFont = HUDFontCache.mono(size: 9.6, weight: sortByMemory ? .bold : .regular)
+        let nameFont = HUDFontCache.sans(size: 10.2, weight: .medium)
+        let cpuFont = HUDFontCache.mono(size: 9.6, weight: sortByMemory ? .regular : .semibold)
+        let ramFont = HUDFontCache.mono(size: 9.6, weight: sortByMemory ? .semibold : .regular)
 
         for (i, proc) in items.enumerated() {
             let rowY: CGFloat = 60.0 + CGFloat(i) * 18.2
@@ -677,7 +677,7 @@ final class NothingDetailDeckView: CPURenderedView {
     private func renderWaveformScrub(ctx: CGContext, c: HUDResolvedColors) {
         let snap = frameData.snapshot
         let padX: CGFloat = 11.0
-        let hdrFont = HUDFontCache.mono(size: 8.6, weight: .bold)
+        let hdrFont = HUDFontCache.mono(size: 8.6, weight: .semibold)
 
         let cols = 24
         let slice = Array(frameData.cpuHistory.suffix(cols))

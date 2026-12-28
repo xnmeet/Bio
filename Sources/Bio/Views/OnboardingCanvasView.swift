@@ -209,7 +209,7 @@ final class OnboardingCanvasView: CPURenderedView {
         HUDChartDrawer.drawText(
             "↑ Click Bio to open it. Right-click for options.",
             at: CGPoint(x: 31, y: spotlightBarRect.minY + 7.5),
-            font: HUDFontCache.rounded(size: 9.8, weight: .medium),
+            font: HUDFontCache.sans(size: 9.8, weight: .medium),
             color: c.primaryInk,
             maxWidth: 268
         )
@@ -238,27 +238,27 @@ final class OnboardingCanvasView: CPURenderedView {
         HUDChartDrawer.drawText(
             "WELCOME // BIO",
             at: CGPoint(x: 101, y: 55.5),
-            font: HUDFontCache.mono(size: 9.2, weight: .bold),
+            font: HUDFontCache.mono(size: 9.2, weight: .semibold),
             color: c.signal
         )
         HUDChartDrawer.drawText(
             "Bio is in your menu bar",
             at: CGPoint(x: 92, y: 71.5),
-            font: HUDFontCache.rounded(size: 15.0, weight: .bold),
+            font: HUDFontCache.sans(size: 15.0, weight: .bold),
             color: c.primaryInk,
             maxWidth: 206
         )
         HUDChartDrawer.drawText(
             "Built for Apple silicon.",
             at: CGPoint(x: 92, y: 94.0),
-            font: HUDFontCache.rounded(size: 10.0, weight: .regular),
+            font: HUDFontCache.sans(size: 10.0, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 206
         )
         HUDChartDrawer.drawText(
             "Check CPU, memory and more at a glance.",
             at: CGPoint(x: 92, y: 108.5),
-            font: HUDFontCache.rounded(size: 10.0, weight: .regular),
+            font: HUDFontCache.sans(size: 10.0, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 206
         )
@@ -280,14 +280,14 @@ final class OnboardingCanvasView: CPURenderedView {
         HUDChartDrawer.drawText(
             "Launch at Login",
             at: CGPoint(x: 18, y: 171.5),
-            font: HUDFontCache.rounded(size: 11.2, weight: .semibold),
+            font: HUDFontCache.sans(size: 11.2, weight: .semibold),
             color: c.primaryInk
         )
         let launchCaption = settings.launchAtLoginStatusNote ?? "Start Bio automatically when you log in."
         HUDChartDrawer.drawText(
             launchCaption,
             at: CGPoint(x: 18, y: 188.5),
-            font: HUDFontCache.rounded(size: 9.2, weight: .regular),
+            font: HUDFontCache.sans(size: 9.2, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 238
         )
@@ -297,14 +297,14 @@ final class OnboardingCanvasView: CPURenderedView {
         HUDChartDrawer.drawText(
             "Choose a Menu Bar Style",
             at: CGPoint(x: 18, y: 228.5),
-            font: HUDFontCache.rounded(size: 11.0, weight: .semibold),
+            font: HUDFontCache.sans(size: 11.0, weight: .semibold),
             color: c.primaryInk
         )
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 243, y: 235.0), radius: 2.1, color: c.signal)
         HUDChartDrawer.drawText(
             "Live view",
             at: CGPoint(x: 249, y: 229.0),
-            font: HUDFontCache.rounded(size: 9.2, weight: .semibold),
+            font: HUDFontCache.sans(size: 9.2, weight: .semibold),
             color: c.signal
         )
 
@@ -326,7 +326,7 @@ final class OnboardingCanvasView: CPURenderedView {
 
         // Right simulated clock
         let clockStr = "09:41"
-        let clockFont = HUDFontCache.rounded(size: 10.2, weight: .semibold, tabular: true)
+        let clockFont = HUDFontCache.sans(size: 10.2, weight: .semibold, tabular: true)
         let clockW = HUDChartDrawer.measureText(clockStr, font: clockFont).width
         HUDChartDrawer.drawText(
             clockStr,

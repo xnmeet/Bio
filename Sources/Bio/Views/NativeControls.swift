@@ -249,8 +249,8 @@ final class TactilePillButton: FirstClickControlView {
         }
 
         let font = useMonoFont
-            ? HUDFontCache.mono(size: fontSize, weight: isSelected ? .bold : .medium)
-            : HUDFontCache.rounded(size: fontSize, weight: isSelected ? .semibold : .medium, tabular: true)
+            ? HUDFontCache.mono(size: fontSize, weight: isSelected ? .semibold : .medium)
+            : HUDFontCache.sans(size: fontSize, weight: isSelected ? .semibold : .medium, tabular: true)
 
         let textColor: NSColor
         if let customTextColor {
@@ -362,12 +362,15 @@ final class CapsuleSwitchView: FirstClickControlView {
     }
 }
 
-// MARK: - Nothing 3-Segment Pill Tab Bar (Hardware / Processes / 60s History) with Red Signal Dot
+// MARK: - Dashboard tabs
 
 final class SlidingTabBarView: CPURenderedView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    private static let titleWidths = InspectSection.allCases.map { CGFloat($0.title.count) * 5.5 }
+    private static let selectedFont = HUDFontCache.sans(size: 10, weight: .semibold)
+    private static let titleWidths = InspectSection.allCases.map {
+        ceil(HUDChartDrawer.measureText($0.title, font: selectedFont).width)
+    }
 
     var selectedSection: InspectSection = .overview {
         didSet {
@@ -413,7 +416,7 @@ final class SlidingTabBarView: CPURenderedView {
         let gap: CGFloat = 2.5
         let count = InspectSection.allCases.count
         let innerW = bounds.width - inset * 2 - gap * CGFloat(count - 1)
-        // Share the spare width equally after reserving the monospace title of each tab.
+        // Reserve the selected width so the other tabs never move on selection.
         let widths = Self.titleWidths
         let padding = (innerW - widths.reduce(0, +)) / CGFloat(count)
         let x = inset + widths.prefix(index).reduce(0, +) + CGFloat(index) * (padding + gap)
@@ -462,11 +465,11 @@ final class SlidingTabBarView: CPURenderedView {
                 HUDChartDrawer.fillCapsule(ctx, rect: r, color: c.hoverFill)
             }
 
-            let font = HUDFontCache.mono(size: 9.15, weight: isSel ? .bold : .medium)
+            let font = isSel ? Self.selectedFont : HUDFontCache.sans(size: 10)
             let txtSize = HUDChartDrawer.measureText(tab.title, font: font)
             if isSel {
-                let dotD: CGFloat = 4.5
-                let gap: CGFloat = 4.5
+                let dotD: CGFloat = 4
+                let gap: CGFloat = 3.5
                 let totalW = dotD + gap + txtSize.width
                 let startX = r.midX - totalW * 0.5
                 HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: startX + dotD * 0.5, y: r.midY), radius: dotD * 0.5, color: c.signal)

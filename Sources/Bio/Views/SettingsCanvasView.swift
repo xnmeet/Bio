@@ -260,16 +260,16 @@ final class SettingsCanvasView: CPURenderedView {
 
         // Header: Red dot + "BIO // SETTINGS"
         HUDChartDrawer.fillCircle(ctx, center: CGPoint(x: 20, y: 25), radius: 2.75, color: c.signal)
-        HUDChartDrawer.drawText("BIO // SETTINGS", at: CGPoint(x: 28, y: 19), font: HUDFontCache.mono(size: 10.2, weight: .bold), color: c.primaryInk)
+        HUDChartDrawer.drawText("BIO // SETTINGS", at: CGPoint(x: 28, y: 19), font: HUDFontCache.mono(size: 10.2, weight: .semibold), color: c.primaryInk)
 
-        let secFont = HUDFontCache.rounded(size: 10.2, weight: .semibold)
+        let secFont = HUDFontCache.sans(size: 10.2, weight: .semibold)
         HUDChartDrawer.drawText("Appearance", at: CGPoint(x: 18, y: 60.5), font: secFont, color: c.secondaryInk)
         HUDChartDrawer.drawDashedDivider(ctx, y: 85.0, minX: 18, maxX: 298, color: c.divider)
         HUDChartDrawer.drawText("Accent Color", at: CGPoint(x: 18, y: 92.5), font: secFont, color: c.secondaryInk)
 
         HUDChartDrawer.drawText("Menu Bar Style", at: CGPoint(x: 18, y: 161.5), font: secFont, color: c.secondaryInk)
 
-        let rowFont = HUDFontCache.rounded(size: 10.8, weight: .medium)
+        let rowFont = HUDFontCache.sans(size: 10.8, weight: .medium)
         HUDChartDrawer.drawText("Refresh Interval", at: CGPoint(x: 18, y: 286.5), font: rowFont, color: c.primaryInk)
         HUDChartDrawer.drawText("Launch at Login", at: CGPoint(x: 18, y: 312.5), font: rowFont, color: c.primaryInk)
 
@@ -277,7 +277,7 @@ final class SettingsCanvasView: CPURenderedView {
             HUDChartDrawer.drawText(
                 note,
                 at: CGPoint(x: 18, y: 328.0),
-                font: HUDFontCache.rounded(size: 8.5, weight: .regular),
+                font: HUDFontCache.sans(size: 8.5, weight: .regular),
                 color: c.tertiaryInk,
                 maxWidth: 280
             )

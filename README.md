@@ -55,7 +55,7 @@ Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor
 - **Nothing OS 3.0 × Apple Liquid Glass**:
   - **5×7 LED Dot-Matrix CPU Hero** with 16-column red-dot **Peak-Hold** trend spectrum;
   - **Interactive Kuma mascot** with four workload states (*Idle / Active / Boost / Thermal*). Metal prepares the blink frames once per state. Core Animation handles taps and drags. Moving the pointer across the panel leaves Kuma at rest.
-  - **Hardware** shows GPU activity, network speeds, and free space on mounted drives. The startup drive carries a **BOOT** badge. With more than two drives, use the arrows to browse or click the page number to jump to a drive by name. Volumes sharing an APFS container count once.
+  - **Hardware** shows GPU activity, network speeds, and free space on mounted drives. Each drive has a 40-tick dial showing the percentage used. The marker moves as usage changes and respects macOS Reduce Motion. The startup drive carries a **BOOT** badge. With more than two drives, use the arrows to browse or click the page number to jump to a drive by name. Volumes sharing an APFS container count once.
   - **Device** lists USB accessories, the default audio output and input, and other available audio routes. Bio reads device information without recording audio.
   - **Adaptive Appearance**: Follow System, Light Chalk, and Dark Carbon modes with three signal palettes (*Nothing Red / Cobalt Blue / Pure White*).
 - **Low-overhead monitoring**:

@@ -290,7 +290,7 @@ enum HUDChartDrawer {
         }
 
         let label = String(format: "%.0f%%", min(100, max(0, totalPercent)))
-        let font = HUDFontCache.mono(size: 10.6, weight: .bold)
+        let font = HUDFontCache.mono(size: 10.6, weight: .semibold)
         let sz = measureText(label, font: font)
         drawText(
             label,
@@ -341,7 +341,7 @@ enum HUDChartDrawer {
 
             if c < labels.count {
                 let isClusterStart = (c == 0) || (labels[c] != labels[c - 1])
-                let f = HUDFontCache.mono(size: 6.8, weight: .bold)
+                let f = HUDFontCache.mono(size: 6.8, weight: .semibold)
                 let sz = measureText(labels[c], font: f)
                 drawText(
                     labels[c],

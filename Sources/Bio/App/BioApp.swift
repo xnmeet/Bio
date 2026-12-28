@@ -414,7 +414,7 @@ enum BioMain {
             lightImg.draw(in: NSRect(x: 268, y: y + 2, width: lightImg.size.width, height: lightImg.size.height))
 
             let attrs: [NSAttributedString.Key: Any] = [
-                .font: HUDFontCache.rounded(size: 10, weight: .medium),
+                .font: HUDFontCache.sans(size: 10, weight: .medium),
                 .foregroundColor: NSColor(white: 0.72, alpha: 1)
             ]
             (pair.1 as NSString).draw(at: CGPoint(x: 16, y: y + 28), withAttributes: attrs)

@@ -453,27 +453,27 @@ final class MoveGuardCanvasView: CPURenderedView {
         HUDChartDrawer.drawText(
             "MOUNTED VOLUME DETECTED",
             at: CGPoint(x: 99, y: 20.5),
-            font: HUDFontCache.mono(size: 8.8, weight: .bold),
+            font: HUDFontCache.mono(size: 8.8, weight: .semibold),
             color: c.signal
         )
         HUDChartDrawer.drawText(
             "Move Bio to Applications?",
             at: CGPoint(x: 90, y: 36.5),
-            font: HUDFontCache.rounded(size: 15.0, weight: .bold),
+            font: HUDFontCache.sans(size: 15.0, weight: .bold),
             color: c.primaryInk,
             maxWidth: 274
         )
         HUDChartDrawer.drawText(
             "Move Bio so you can safely eject the disk image.",
             at: CGPoint(x: 90, y: 61.0),
-            font: HUDFontCache.rounded(size: 10.2, weight: .regular),
+            font: HUDFontCache.sans(size: 10.2, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 274
         )
         HUDChartDrawer.drawText(
             "You can then turn on Launch at Login in Settings.",
             at: CGPoint(x: 90, y: 76.5),
-            font: HUDFontCache.rounded(size: 10.2, weight: .regular),
+            font: HUDFontCache.sans(size: 10.2, weight: .regular),
             color: c.secondaryInk,
             maxWidth: 274
         )
@@ -506,7 +506,7 @@ final class MoveGuardCanvasView: CPURenderedView {
             at: CGPoint(x: pathStrip.minX + 21, y: pathStrip.minY + 9.5),
             font: statusMessage == nil
                 ? HUDFontCache.mono(size: 9.1, weight: .medium)
-                : HUDFontCache.rounded(size: 9.8, weight: .medium),
+                : HUDFontCache.sans(size: 9.8, weight: .medium),
             color: statusColor,
             maxWidth: pathStrip.width - 30
         )
