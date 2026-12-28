@@ -135,9 +135,10 @@ class FirstClickControlView: CPURenderedView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     var onClick: (() -> Void)?
+    var showsHover: Bool { false }
     var isHovered: Bool = false {
         didSet {
-            if isHovered != oldValue { invalidateCanvas() }
+            if showsHover && isHovered != oldValue { invalidateCanvas() }
         }
     }
     var isPressed: Bool = false {
@@ -176,6 +177,7 @@ class FirstClickControlView: CPURenderedView {
 // MARK: - Circular Architectural Icon Button (Pin, Settings, Close)
 
 final class TactileCircleButton: FirstClickControlView {
+    override var showsHover: Bool { true }
     var glyph: C1GlyphKind = .sliders { didSet { invalidateCanvas() } }
     var isActive: Bool = false { didSet { invalidateCanvas() } }
     var activeTint: NSColor = .systemRed { didSet { invalidateCanvas() } }
@@ -211,6 +213,7 @@ final class TactileCircleButton: FirstClickControlView {
 // MARK: - Nothing OS Pill / Option Button
 
 final class TactilePillButton: FirstClickControlView {
+    override var showsHover: Bool { true }
     var title: String = "" { didSet { if title != oldValue { invalidateCanvas() } } }
     var isSelected: Bool = false { didSet { if isSelected != oldValue { invalidateCanvas() } } }
     var isCapsule: Bool = true { didSet { invalidateCanvas() } }
@@ -518,15 +521,6 @@ final class BearCutoutSpriteView: NSView {
 }
 
 final class GlyphKumaMedallionView: FirstClickControlView {
-    var mood: BearMoodState = .chill {
-        didSet {
-            if mood != oldValue {
-                spatialKumaView.setMood(mood, isDark: colors?.isDark ?? true)
-                invalidateCanvas()
-            }
-        }
-    }
-
     let spatialKumaView = MetalSpatialKumaView()
 
     private var cpuFraction: Double = 0
@@ -545,7 +539,6 @@ final class GlyphKumaMedallionView: FirstClickControlView {
         addSubview(spatialKumaView)
         setAccessibilityIdentifier("bearMascot")
         toolTip = "Drag to turn Kuma or click to pulse the halo"
-        spatialKumaView.setMood(mood, isDark: true)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
@@ -565,14 +558,6 @@ final class GlyphKumaMedallionView: FirstClickControlView {
         spatialKumaView.setActive(active)
     }
 
-    func updateCursorLook(nx: CGFloat, ny: CGFloat) {
-        spatialKumaView.updateCursorLook(nx: nx, ny: ny)
-    }
-
-    func resetCursorLook() {
-        spatialKumaView.resetCursorLook()
-    }
-
     func update(
         mood: BearMoodState,
         cpuFraction: Double,
@@ -580,7 +565,6 @@ final class GlyphKumaMedallionView: FirstClickControlView {
         ramFraction: Double,
         colors: HUDResolvedColors
     ) {
-        self.mood = mood
         self.cpuFraction = cpuFraction
         self.gpuFraction = gpuFraction
         self.ramFraction = ramFraction
@@ -594,16 +578,6 @@ final class GlyphKumaMedallionView: FirstClickControlView {
         }
     }
 
-    override func mouseEntered(with event: NSEvent) {
-        super.mouseEntered(with: event)
-        spatialKumaView.setHovered(true)
-    }
-
-    override func mouseExited(with event: NSEvent) {
-        super.mouseExited(with: event)
-        spatialKumaView.setHovered(false)
-    }
-
     override func mouseDown(with event: NSEvent) {
         isPressed = true
         dragOriginWindow = event.locationInWindow
@@ -613,7 +587,7 @@ final class GlyphKumaMedallionView: FirstClickControlView {
     override func mouseDragged(with event: NSEvent) {
         let cur = event.locationInWindow
         let dx = cur.x - dragOriginWindow.x
-        // Window coordinates are Y-up; negate dy for flipped top-down shader space!
+        // The panel uses a flipped, top-down coordinate system.
         let dy = -(cur.y - dragOriginWindow.y)
         if !didStartDrag && hypot(dx, dy) >= 4.0 {
             didStartDrag = true

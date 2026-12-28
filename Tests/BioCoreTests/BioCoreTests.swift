@@ -162,6 +162,17 @@ struct BioCoreTests {
         #expect(parsed[1].name == "WindowServer")
     }
 
+    @Test("Native process enumeration counts every PID written by libproc")
+    func nativePIDCount() {
+        var buffer = [pid_t](repeating: -1, count: 128)
+        let count = ProcessCollector.listPIDs(into: &buffer)
+        #expect(count > 0)
+        #expect(buffer.prefix(count).allSatisfy { $0 >= 0 })
+        #expect(buffer.dropFirst(count).allSatisfy { $0 == -1 })
+        var empty: [pid_t] = []
+        #expect(ProcessCollector.listPIDs(into: &empty) == 0)
+    }
+
     @Test("Live macOS hardware collectors produce valid bounded telemetry")
     func testLiveHardwareSmoke() async throws {
         let cpu = CPUCollector()

@@ -537,6 +537,20 @@ final class StatusBarController: NSObject {
         let openPct = (openCpu / max(0.01, openWall)) * 100.0
         let openMemMB = physicalFootprintMB()
 
+        // Pointer motion should only drive the history scrubber, never Kuma.
+        func tracksMouseMotion(_ view: NSView) -> Bool {
+            view.updateTrackingAreas()
+            return view.trackingAreas.contains { $0.options.contains(.mouseMoved) }
+        }
+        let dashboard = root.dashboardView
+        let passive = !tracksMouseMotion(dashboard)
+            && !tracksMouseMotion(dashboard.kumaMedallion)
+            && !tracksMouseMotion(dashboard.detailDeck)
+        root.setSection(.details, notify: true)
+        let scrubEnabled = tracksMouseMotion(dashboard.detailDeck)
+        root.setSection(.processes, notify: true)
+        let trackingOK = passive && scrubEnabled && !tracksMouseMotion(dashboard.detailDeck)
+
         // 3. Verify hit-testing on EVERY interactive control across Onboarding, Home & Settings!
         var hitChecks = 0
         var hitPassed = 0
@@ -650,7 +664,8 @@ final class StatusBarController: NSObject {
         print(String(format: "50-Switch Stress  : %.2fs elapsed | max frame/topY drift = %.2f pt", stressElapsed, maxDriftPt))
         print(String(format: "CLOSED (Idle)     : wall=%.2fs cpu=%.4fs avgCPU=%.2f%% | post-stress phys=%.1f MB", idleWall, idleCpu, idlePct, postStressMemMB))
 
-        let allPass = (hitPassed == hitChecks)
+        print("Pointer tracking  : \(trackingOK ? "PASS" : "FAIL")")
+        let allPass = trackingOK && (hitPassed == hitChecks)
             && (maxDriftPt < 0.01)
             && (openPct < 1.0)
             && (idlePct < 0.35)

@@ -54,7 +54,7 @@ Native **Swift 6 + AppKit + CoreGraphics + Metal** macOS menu bar system monitor
 - **Pure Native, Zero Dependencies, Zero Privacy Prompts**: Built strictly with **AppKit**, **CoreGraphics**, **Metal**, **GCD**, and direct **Darwin / Mach / IOKit** collectors. No Accessibility, Input Monitoring, Screen Recording, or Full Disk Access permissions required.
 - **Nothing OS 3.0 × Apple Liquid Glass**:
   - **5×7 LED Dot-Matrix CPU Hero** with 16-column red-dot **Peak-Hold** trend spectrum;
-  - **Interactive 3D Kuma Mascot**: Precompiled Metal spatial shader (`SpatialKuma.metallib`) with 4 live workload states (*Idle / Active / Boost / Thermal*), cursor-reactive 3D look-at parallax, spring tap feedback, and a 3-arc Glyph LED telemetry halo;
+  - **Interactive Kuma mascot** with four workload states (*Idle / Active / Boost / Thermal*). Metal prepares the blink frames once per state. Core Animation handles taps and drags. Moving the pointer across the panel leaves Kuma at rest.
   - **Four Non-Redundant Visualizations**: 28-dot progressive Memory Ring, 12-core Hi-Fi peak equalizer, segmented GPU/SSD hardware LED bars + dual-color network activity LEDs, and a scrubbable 60-second dot-matrix waveform;
   - **Adaptive Appearance**: Follow System, Light Chalk, and Dark Carbon modes with three signal palettes (*Nothing Red / Cobalt Blue / Pure White*).
 - **Low-overhead monitoring**:
@@ -143,7 +143,7 @@ Bio/
 ├── Sources/
 │   ├── Bio/                      # Pure AppKit + CoreGraphics + Metal frontend
 │   │   ├── App/                  # App delegate, glass HUD panel, install guard, status bar renderer
-│   │   ├── Shaders/              # SpatialKuma.metal (depth-parallax + micro-lighting shader)
+│   │   ├── Shaders/              # SpatialKuma.metal (cached blink frames)
 │   │   ├── Theme/                # Dark Carbon / Light Chalk & 3 signal palettes
 │   │   └── Views/                # Dot-matrix charts, Kuma Metal view, Settings, C1 vector icons
 │   └── BioCore/                  # Zero-dependency macOS hardware telemetry engine

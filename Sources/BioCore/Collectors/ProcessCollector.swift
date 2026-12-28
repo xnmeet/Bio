@@ -15,7 +15,7 @@ public struct ProcessSnapshot: Sendable, Equatable {
 }
 
 /// Zero-subprocess native Darwin process sampler using `proc_listallpids` + `proc_pidinfo(PROC_PIDTASKINFO)`
-/// with pre-allocated reusable buffers for near-zero heap churn (~1.0 ms total per pass).
+/// with reusable buffers for process IDs and metadata.
 public final class ProcessCollector: Sendable {
     private struct RawProc {
         let pid: Int32
@@ -157,6 +157,15 @@ public final class ProcessCollector: Sendable {
         return top
     }
 
+    /// libproc takes the capacity in bytes, but returns a count of PIDs.
+    static func listPIDs(into buffer: inout [pid_t]) -> Int {
+        guard !buffer.isEmpty else { return 0 }
+        let listed = buffer.withUnsafeMutableBytes { bytes in
+            proc_listallpids(bytes.baseAddress, Int32(clamping: bytes.count))
+        }
+        return min(buffer.count, max(0, Int(listed)))
+    }
+
     private func collectNativeRaw() -> [RawProc] {
         state.withLock { st in
             let estimated = proc_listallpids(nil, 0)
@@ -167,12 +176,11 @@ public final class ProcessCollector: Sendable {
                 st.pidBuffer = [pid_t](repeating: 0, count: needed)
             }
 
-            let bytes = proc_listallpids(&st.pidBuffer, Int32(st.pidBuffer.count * MemoryLayout<pid_t>.stride))
-            let count = Int(bytes) / MemoryLayout<pid_t>.stride
+            let count = Self.listPIDs(into: &st.pidBuffer)
             guard count > 0 else { return [] }
 
             var result: [RawProc] = []
-            result.reserveCapacity(min(count, 640))
+            result.reserveCapacity(count)
 
             var info = proc_taskinfo()
             let infoSize = Int32(MemoryLayout<proc_taskinfo>.stride)

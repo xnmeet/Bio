@@ -253,7 +253,13 @@ final class NothingDetailDeckView: CPURenderedView {
     let ramSortButton = TactilePillButton()
     let ipCopyButton = FirstClickControlView()
 
-    private var section: InspectSection = .overview
+    private var section: InspectSection = .overview {
+        didSet {
+            guard section != oldValue else { return }
+            scrubColumn = nil
+            updateTrackingAreas()
+        }
+    }
     private var frameData: TelemetryFrame = .empty
     private var colors: HUDResolvedColors?
 
@@ -336,10 +342,14 @@ final class NothingDetailDeckView: CPURenderedView {
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
-        if let existing = trackingArea { removeTrackingArea(existing) }
+        if let existing = trackingArea {
+            removeTrackingArea(existing)
+            trackingArea = nil
+        }
+        guard section == .details else { return }
         let area = NSTrackingArea(
-            rect: bounds,
-            options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            rect: waveRect,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways],
             owner: self,
             userInfo: nil
         )
@@ -397,7 +407,10 @@ final class NothingDetailDeckView: CPURenderedView {
             tabBar.selectedSection = section
             tabBar.colors = colors
         }
-        syncControls()
+        // The sort buttons only change with the theme, tab, or sort order.
+        if styleChanged || ramSortButton.isSelected != sortByMemory {
+            syncControls()
+        }
 
         if sig != lastDetailSig {
             lastDetailSig = sig
@@ -825,7 +838,6 @@ final class DashboardCanvasView: CPURenderedView {
     private var lastSampleCount: Int = -1
     private var lastStaticStyleSig: String = ""
     private var lastPinnedState: Bool? = nil
-    private var cursorTrackingArea: NSTrackingArea?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: CGRect(origin: .zero, size: Self.canvasSize))
@@ -881,35 +893,6 @@ final class DashboardCanvasView: CPURenderedView {
 
     func setInteractiveActive(_ active: Bool) {
         kumaMedallion.setInteractiveActive(active)
-    }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let existing = cursorTrackingArea {
-            removeTrackingArea(existing)
-        }
-        let area = NSTrackingArea(
-            rect: bounds,
-            options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-            owner: self,
-            userInfo: nil
-        )
-        addTrackingArea(area)
-        cursorTrackingArea = area
-    }
-
-    override func mouseMoved(with event: NSEvent) {
-        let pt = convert(event.locationInWindow, from: nil)
-        let medCenter = CGPoint(x: kumaMedallion.frame.midX, y: kumaMedallion.frame.midY)
-        let nx = (pt.x - medCenter.x) / 140.0
-        let ny = (pt.y - medCenter.y) / 160.0
-        kumaMedallion.updateCursorLook(nx: nx, ny: ny)
-        super.mouseMoved(with: event)
-    }
-
-    override func mouseExited(with event: NSEvent) {
-        kumaMedallion.resetCursorLook()
-        super.mouseExited(with: event)
     }
 
     func selectSection(_ section: InspectSection, notify: Bool = true) {

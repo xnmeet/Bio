@@ -69,9 +69,14 @@ final class StatusBarHUDRenderer {
         settings: AppSettings,
         mood: BearMoodState
     ) -> String {
-        let cpuInt = Int(min(100, snapshot.cpu.totalUsage).rounded())
-        let memInt = Int(min(100, snapshot.memory.usagePercent).rounded())
-        let gpuInt = settings.showGPUInStatusBar ? Int(min(100, snapshot.gpu.deviceUtilization).rounded()) : -1
+        let stacked = settings.statusBarStyle == .compactStack
+        let showsCPU = stacked || settings.showCPUInStatusBar
+            || (!settings.showMemoryInStatusBar && !settings.showGPUInStatusBar && !settings.showNetworkInStatusBar)
+        let cpuInt = showsCPU ? Int(min(100, snapshot.cpu.totalUsage).rounded()) : -1
+        let memInt = stacked || settings.showMemoryInStatusBar ? Int(min(100, snapshot.memory.usagePercent).rounded()) : -1
+        let gpuInt = settings.showGPUInStatusBar && snapshot.gpu.isAvailable
+            ? Int(min(100, snapshot.gpu.deviceUtilization).rounded()) : -1
+        let icon = settings.statusBarStyle == .bearIcon ? mood.rawValue : ""
         let netSig = settings.showNetworkInStatusBar
             ? "\(TelemetryFormatter.formatCompactSpeed(snapshot.network.downloadBytesPerSec))/\(TelemetryFormatter.formatCompactSpeed(snapshot.network.uploadBytesPerSec))"
             : ""
@@ -81,7 +86,7 @@ final class StatusBarHUDRenderer {
         } else {
             waveSig = ""
         }
-        return "\(settings.statusBarStyle.rawValue)|\(settings.showCPUInStatusBar)|\(settings.showMemoryInStatusBar)|\(settings.showGPUInStatusBar)|\(settings.showNetworkInStatusBar)|\(cpuInt)|\(memInt)|\(gpuInt)|\(mood.rawValue)|\(netSig)|\(waveSig)"
+        return "\(settings.statusBarStyle.rawValue)|\(settings.showCPUInStatusBar)|\(settings.showMemoryInStatusBar)|\(settings.showGPUInStatusBar)|\(settings.showNetworkInStatusBar)|\(cpuInt)|\(memInt)|\(gpuInt)|\(icon)|\(netSig)|\(waveSig)"
     }
 
     private func drawStatusBar(

@@ -345,7 +345,7 @@ cp "${BIN_PATH}" "${MACOS_DIR}/${APP_NAME}"
 chmod +x "${MACOS_DIR}/${APP_NAME}"
 
 if [ -d "${MASCOT_DIR}" ]; then
-    cp "${MASCOT_DIR}"/*.png "${RESOURCES_DIR}/Mascot/"
+    cp "${MASCOT_DIR}"/bear_{chill,working,busy,hot}.png "${RESOURCES_DIR}/Mascot/"
 fi
 
 BRAND_ICON="${ROOT_DIR}/Resources/Brand/BioAppIcon.png"
@@ -354,7 +354,7 @@ if [ -f "${BRAND_ICON}" ]; then
     cp "${BRAND_ICON}" "${RESOURCES_DIR}/Brand/BioAppIcon.png"
 fi
 
-# Precompile Metal spatial shader into SpatialKuma.metallib (0 runtime compiler RAM/CPU!)
+# Precompile the Metal kernel that generates the cached blink poses.
 METAL_SRC="${ROOT_DIR}/Sources/Bio/Shaders/SpatialKuma.metal"
 if [ -f "${METAL_SRC}" ]; then
     echo "    Compiling SpatialKuma.metallib..."
@@ -390,9 +390,9 @@ cat > "${CONTENTS_DIR}/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.2</string>
+    <string>1.0.3</string>
     <key>CFBundleVersion</key>
-    <string>3</string>
+    <string>4</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>

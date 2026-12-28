@@ -54,7 +54,7 @@
 - **纯原生、零第三方依赖、零敏感权限**：完全基于 **AppKit**、**CoreGraphics**、**Metal**、**GCD** 与 **Darwin / Mach / IOKit** 系统底层接口直读实现。无需「辅助功能」「输入监控」「屏幕录制」或「完全磁盘访问权限」，无 SwiftUI / SceneKit / Electron 开销。
 - **Nothing OS 3.0 × Apple 液态玻璃**：
   - **5×7 真圆形 LED 点阵 CPU 主卡**：搭配 16 柱信号红点 **Peak-Hold 峰值驻留**趋势条；
-  - **可交互 3D 白熊 Kuma**：基于预编译 Metal 空间着色器（`SpatialKuma.metallib`），随负载实时切换 4 种状态（悠闲 / 专注 / 冲刺 / 偏热），支持鼠标跟随 3D 视差转向、点击 Q 弹反馈，外圈 3 段弧形 Glyph LED 实时映照 CPU / GPU / 内存；
+  - **可交互白熊 Kuma** 随负载切换悠闲、专注、冲刺、偏热四种状态。Metal 为每种睁眼状态生成一次眨眼帧，Core Animation 负责点击回弹和拖动。鼠标掠过面板时，小熊保持静止。
   - **四类异构图表零重复**：28 点递进式内存圆环、12 核 Hi-Fi 红顶均衡器、GPU/SSD 分段硬件 LED 灯带 + 双色收发网速指示灯、支持鼠标悬停回溯的 60 秒点阵波形；
   - **自适应深浅外观**：支持「跟随系统 / 浅色瓷白 / 深色碳黑」与 3 套信号配色（Nothing 红点 / 极光钴蓝 / 纯白极简）。
 - **极致低开销工程设计**：
@@ -143,7 +143,7 @@ Bio/
 ├── Sources/
 │   ├── Bio/                      # 纯 AppKit + CoreGraphics + Metal 表现层
 │   │   ├── App/                  # 应用入口、液态玻璃面板、安装路径引导、状态栏控制器与渲染器
-│   │   ├── Shaders/              # SpatialKuma.metal（深度视差 + 微光影着色器）
+│   │   ├── Shaders/              # SpatialKuma.metal（眨眼帧生成）
 │   │   ├── Theme/                # 深邃碳黑 / 瓷白浅色主题与 3 套信号配色
 │   │   └── Views/                # 点阵图表、Metal 白熊视图、偏好设置、C1 矢量图标
 │   └── BioCore/                  # 零依赖 macOS 硬件采集核心库
